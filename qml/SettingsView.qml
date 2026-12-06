@@ -1,0 +1,95 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Uqexec
+
+// uQexec's own settings: what new apps start with, and whether everything it needs is installed.
+ScrollView {
+    id: view
+    signal toast(string text)
+    contentWidth: availableWidth
+    clip: true
+
+    function report(e) { if (e !== "") view.toast("Couldn't change it: " + e); }
+    readonly property var defaults: ({
+        folders: App.config.folderList || [],
+        home: App.config.home === "on", network: App.config.network === "on", display: App.config.display === "on",
+        sound: App.config.sound === "on", gpu: App.config.gpu === "on", input: App.config.input === "on",
+        portals: App.config.portals === "on", drives: App.config.drives === "on"
+    })
+
+    ColumnLayout {
+        width: view.availableWidth - 2 * Theme.gapOut
+        x: Theme.gapOut
+        spacing: 14
+
+        Label { Layout.topMargin: Theme.gapOut; text: "Settings"; color: Theme.text; font.pointSize: Theme.headingSize }
+        Label { text: "New apps run on"; color: Theme.text; font.weight: Font.DemiBold }
+        UqCombo {
+            Layout.preferredWidth: 280
+            model: ["Wine (best for apps)", "Proton (best for games)"]
+            currentIndex: App.config.runner === "proton" ? 1 : 0
+            onActivated: i => view.report(App.setConfig("runner", i === 1 ? "proton" : "wine"))
+        }
+        RowLayout {
+            spacing: 10
+            Label { text: "Proton for apps on Proton"; color: Theme.text }
+            TextField {
+                Layout.preferredWidth: 220
+                text: App.config.proton || ""
+                color: Theme.text
+                background: Rectangle { color: Theme.bg; radius: Theme.radiusControl; border.color: Theme.border }
+                onEditingFinished: view.report(App.setConfig("proton", text))
+            }
+        }
+        Label {
+            Layout.fillWidth: true
+            text: "UMU-Proton is kept up to date by umu-launcher. GE-Proton takes the newest GE build; a version name (GE-Proton10-34) or a folder pins one."
+            color: Theme.textMuted
+            font.pointSize: Theme.smallSize
+            wrapMode: Text.Wrap
+        }
+
+        Label { text: "New apps' sandbox"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+        PermsView {
+            Layout.fillWidth: true
+            perms: view.defaults
+            apply: function (a) {
+                const eq = a.indexOf("=");
+                const key = a.substring(0, eq).replace(/[+-]$/, "");
+                if (key !== "folders")
+                    return App.setConfig(key, a.substring(eq + 1));
+                const now = (App.config.folderList || []).slice();
+                const item = a.substring(eq + 1);
+                const next = a.charAt(eq - 1) === "-" ? now.filter(f => f !== item) : now.concat(now.indexOf(item) < 0 ? [item] : []);
+                return App.setConfig("folders", next.join(","));
+            }
+            onFailed: t => view.report(t)
+        }
+
+        Label { text: "What uQexec uses"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+        Repeater {
+            model: [
+                { key: "wine", label: "Wine", pkg: "wine" },
+                { key: "umu-run", label: "umu-launcher (Proton)", pkg: "umu-launcher" },
+                { key: "bwrap", label: "bubblewrap (the sandbox)", pkg: "bubblewrap" },
+                { key: "xdg-dbus-proxy", label: "Desktop services filter", pkg: "xdg-dbus-proxy" },
+                { key: "wrestool", label: "Icon reader", pkg: "icoutils" }
+            ]
+            delegate: RowLayout {
+                required property var modelData
+                readonly property bool ok: App.doctor[modelData.key] === true
+                spacing: 8
+                Label { text: ok ? "✓" : "✕"; color: ok ? Theme.success : Theme.error }
+                Label { text: modelData.label; color: Theme.text }
+                Label { visible: !ok; text: "missing: sudo pacman -S " + modelData.pkg; color: Theme.textMuted; font.pointSize: Theme.smallSize }
+            }
+        }
+        Label {
+            Layout.bottomMargin: Theme.gapOut
+            text: "uQexec " + App.version
+            color: Theme.textMuted
+            font.pointSize: Theme.smallSize
+        }
+    }
+}

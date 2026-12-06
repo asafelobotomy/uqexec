@@ -1,0 +1,46 @@
+# uQexec's problem codes for uQ (`uqctl log`, `uqctl explain`, Settings › Problems). Installed as
+# /usr/share/uq/diag/uqexec.toml. A code never changes meaning: set `retired = true` on one nothing
+# logs any more, and give a new problem the next number.
+app = "uqexec"
+
+[[code]]
+id = "UQEXEC-001"
+severity = "error"
+title = "Wine or Proton is not installed"
+means = "A Windows app couldn't start because the program it runs on is missing: Wine (package wine) for apps on Wine, or umu-launcher for apps on Proton. bubblewrap (package bubblewrap) is needed by both."
+fix = "Run `uqexec doctor` to see what is missing, then install it, e.g. `sudo pacman -S wine bubblewrap` or `sudo pacman -S umu-launcher`."
+
+[[code]]
+id = "UQEXEC-002"
+severity = "error"
+title = "The app's sandbox didn't start"
+means = "bubblewrap could not start the sandbox the app runs in, so the app didn't open. This usually means user namespaces are turned off on this system."
+fix = "Check `bwrap --ro-bind / / true` works in a terminal. If it says user namespaces are not allowed, enable them (kernel.unprivileged_userns_clone=1) or install bubblewrap-suid."
+
+[[code]]
+id = "UQEXEC-003"
+severity = "warn"
+title = "Installing a Windows program failed"
+means = "The installer could not run or set up the app's Windows folder. Nothing was added to the app menu, and the half-made app was moved to the trash."
+fix = "The logged line names the file and why. The installer's own output is in the trash copy's logs/install.log. Try again, or try the app on Proton: `uqexec install FILE --runner proton`."
+
+[[code]]
+id = "UQEXEC-004"
+severity = "warn"
+title = "An installer left nothing to add to the menu"
+means = "The installer finished but made no Start Menu shortcut and no new program was found, so there was nothing to put in the app menu."
+fix = "If the program did install, add it by hand: `uqexec entry-add APP 'C:\\Program Files\\...\\program.exe'`."
+
+[[code]]
+id = "UQEXEC-005"
+severity = "info"
+title = "An app ran without desktop services"
+means = "The filtered D-Bus proxy (xdg-dbus-proxy) didn't start, so the app ran without portals: links it opens and notifications don't reach the desktop. The app itself works."
+fix = "Install xdg-dbus-proxy (`sudo pacman -S xdg-dbus-proxy`)."
+
+[[code]]
+id = "UQEXEC-006"
+severity = "warn"
+title = "A Windows app's program is gone"
+means = "A menu entry points at a program that is no longer in the app's Windows folder, usually because the app uninstalled or updated itself to a new place."
+fix = "Open uQexec, pick the app and use Add program to point the menu at the new program, or remove the old entry."

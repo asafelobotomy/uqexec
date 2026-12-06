@@ -1,0 +1,25 @@
+# Agent notes for uQexec
+
+| Path | What |
+|---|---|
+| `src/paths, perms, config, apprecord` | where apps live, the sandbox permissions, defaults, `app.json` |
+| `src/sandbox, runner, session` | the bubblewrap argv (pure, tested), Wine/umu commands, a running sandbox (xdg-dbus-proxy, logs) |
+| `src/lnk, peinfo, icons, discover, desktop` | .lnk and PE parsing, hicolor icons (icoutils), what an installer added (shortcuts, App Paths, Uninstall names), .desktop files |
+| `src/installer` | prefix, installer, menu entries; a failed install goes to the trash |
+| `src/cli, clijson` | the CLI; the uQ page uses only `--json` reads and `config`/`remove` |
+| `src/app` | the `App` QML singleton |
+| `qml/` | the window; pure helpers in `qml/logic.js` (Node-tested) |
+| `uq/pages/uqexec` | the uQ Settings page (uq_api 2) |
+
+Rules: the sandbox has no PID namespace so every launch of an app shares its wineserver (the
+app's own `/tmp`). Never bind the real home; folders are bound at their real paths. Wine runs
+wait for `wineserver -w` so a run ends when the app's last process does. Uninstall only moves
+the app's own folder to the trash. The `App` singleton has no default constructor. Every text
+the uQ page shows goes through `UqLabel`. Keep files under 400 lines of code.
+
+Verify: `cmake --build build && ctest --test-dir build && node --test 'tests/**/*.test.mjs' &&
+qmltestrunner -import tests/uq/stub -input tests/uq && sh tests/gui/smoke.sh build`. Real
+installs need user namespaces (not a plain chroot or CI container).
+
+Release: bump `VERSION` (and the metainfo release) in a PR; merging it tags vX.Y.Z and runs
+release.yml, whose `aur` and `aur-bin` artifacts hold the AUR files. The AUR push is manual.
