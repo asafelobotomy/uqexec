@@ -131,6 +131,10 @@ void Installer::collect()
     const int take = found.first().shortcut ? int(found.size()) : 1;
     for (int i = 0; i < take && i < found.size(); ++i) {
         Entry e = found.at(i).entry;
+        // A lone program with no shortcut of its own (a portable .exe) is the app: it takes the
+        // app's name, not its file name ("notepad").
+        if (!found.at(i).shortcut && take == 1)
+            e.name = m_app.name;
         e.icon = QStringLiteral("uqexec-%1-%2").arg(m_app.id).arg(m_app.entries.size());
         QString iconError;
         if (!installIcon(found.at(i).iconSource, found.at(i).iconIndex, e.icon, &iconError)) {

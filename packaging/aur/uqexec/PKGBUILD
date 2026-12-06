@@ -4,7 +4,7 @@
 # published copy (version and checksum filled in, plus .SRCINFO) into its `aur` artifact.
 
 pkgname=uqexec
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="uQ's Windows app support: install and run .exe and .msi programs in their own sandbox, with app menu entries"
 arch=('x86_64')

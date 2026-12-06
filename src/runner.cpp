@@ -60,6 +60,7 @@ Command base(const AppRecord &app)
         // umu keeps Proton and the Steam runtime here: shared by every app, downloaded once.
         c.readWrite = {shared + QStringLiteral("/umu"), shared + QStringLiteral("/Steam/compatibilitytools.d"),
                        QDir::homePath() + QStringLiteral("/.cache/umu")};
+        c.nestsSandbox = true;
         c.env.insert(QStringLiteral("GAMEID"), QStringLiteral("umu-default"));
         c.env.insert(QStringLiteral("STORE"), QStringLiteral("none"));
         c.env.insert(QStringLiteral("PROTONPATH"), app.proton.isEmpty() ? Config::load().proton : app.proton);

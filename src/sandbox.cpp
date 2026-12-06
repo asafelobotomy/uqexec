@@ -76,14 +76,19 @@ QStringList bwrapArgs(const AppRecord &app, const Host &host, const Command &cmd
            QStringLiteral("--symlink"), QStringLiteral("usr/lib"), QStringLiteral("/lib"),
            QStringLiteral("--symlink"), QStringLiteral("usr/lib"), QStringLiteral("/lib64"),
            QStringLiteral("--ro-bind"), QStringLiteral("/etc"), QStringLiteral("/etc"),
-           QStringLiteral("--ro-bind"), QStringLiteral("/proc"), QStringLiteral("/proc"),
+           cmd.nestsSandbox ? QStringLiteral("--bind") : QStringLiteral("--ro-bind"), QStringLiteral("/proc"), QStringLiteral("/proc"),
            QStringLiteral("--ro-bind"), QStringLiteral("/sys"), QStringLiteral("/sys"),
            QStringLiteral("--dev"), QStringLiteral("/dev"),
            QStringLiteral("--tmpfs"), QStringLiteral("/run"),
            QStringLiteral("--perms"), QStringLiteral("0700"), QStringLiteral("--dir"), run,
            QStringLiteral("--bind"), app.dir() + QStringLiteral("/tmp"), QStringLiteral("/tmp")});
-    if (p.gpu)
+    if (p.gpu) {
         b.bind(QStringLiteral("--dev-bind"), QStringLiteral("/dev/dri"));
+        // NVIDIA's own driver opens /dev/nvidia0, nvidiactl, nvidia-modeset and nvidia-uvm
+        // besides /dev/dri; without them Vulkan and OpenGL on that GPU fail (as in Flatpak).
+        for (const QString &n : host.glob(QStringLiteral("/dev/nvidia*")))
+            b.bind(QStringLiteral("--dev-bind"), n);
+    }
     if (p.input) {
         b.bind(QStringLiteral("--dev-bind"), QStringLiteral("/dev/input"));
         for (const QString &h : host.glob(QStringLiteral("/dev/hidraw*")))
