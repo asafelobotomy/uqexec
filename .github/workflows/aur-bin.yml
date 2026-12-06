@@ -1,0 +1,34 @@
+name: AUR -bin
+
+# uqexec-bin, the prebuilt AUR package: this release's own build of uqexec, made by uQ's shared
+# workflow so installing or updating uqexec compiles nothing (uQ's docs/aur-bin.md). The release
+# workflow calls it with its `aur` artifact. Run workflow on a released tag rebuilds it from the
+# AUR's PKGBUILD (a release made before this existed, or a pkgrel bump).
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      artifact:
+        type: string
+        default: ''
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release to build (vX.Y.Z).
+        required: true
+
+permissions: {}
+
+jobs:
+  bin:
+    permissions:
+      contents: write
+    uses: asafelobotomy/uq/.github/workflows/aur-bin.yml@7eaa0cc505848a3b3b8db31b061c22fc05b565f7 # main after uq#282
+    with:
+      package: uqexec
+      tag: ${{ inputs.tag }}
+      uq-ref: 7eaa0cc505848a3b3b8db31b061c22fc05b565f7
+      artifact: ${{ inputs.artifact }}

@@ -1,0 +1,118 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Dialogs
+import QtQuick.Layouts
+import Uqexec
+import "logic.js" as Logic
+
+// What one app may see and reach, Flatseal-style: the folders it sees and a switch for each
+// kind of access. `perms` is the app's (or the defaults'); `apply(assignment)` changes one.
+ColumnLayout {
+    id: view
+    property var perms: ({})
+    property var apply: function (assignment) { return ""; }
+    signal failed(string text)
+    spacing: 10
+
+    function change(assignment) {
+        const e = view.apply(assignment);
+        if (e !== "")
+            view.failed(e);
+    }
+
+    Label { text: "Folders it can see"; color: Theme.text; font.weight: Font.DemiBold }
+    Label {
+        Layout.fillWidth: true
+        visible: view.perms.home === true
+        text: "It sees your whole home folder (switch it off below to choose folders)."
+        color: Theme.warning
+        wrapMode: Text.Wrap
+    }
+    Flow {
+        Layout.fillWidth: true
+        spacing: 6
+        visible: view.perms.home !== true
+        Repeater {
+            model: App.folderChoices
+            delegate: AbstractButton {
+                id: chip
+                required property var modelData
+                readonly property bool on: (view.perms.folders || []).indexOf(modelData.key) >= 0
+                hoverEnabled: true
+                checkable: true
+                checked: on
+                implicitHeight: 32
+                implicitWidth: chipLabel.implicitWidth + 28
+                Accessible.name: modelData.label
+                onClicked: view.change("folders" + (on ? "-=" : "+=") + modelData.key)
+                background: UqPick { selected: chip.on; hovered: chip.hovered; radius: height / 2; rest: Theme.surfaceAlt }
+                contentItem: Label {
+                    id: chipLabel
+                    text: (chip.on ? "✓ " : "") + chip.modelData.label
+                    color: chip.on ? Theme.selectText : Theme.text
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
+        Repeater {
+            model: (view.perms.folders || []).filter(f => f.startsWith("/"))
+            delegate: AbstractButton {
+                id: extra
+                required property string modelData
+                hoverEnabled: true
+                implicitHeight: 32
+                implicitWidth: extraLabel.implicitWidth + 28
+                ToolTip.visible: hovered
+                ToolTip.text: "Stop sharing " + modelData
+                onClicked: view.change("folders-=" + modelData)
+                background: UqPick { selected: true; hovered: extra.hovered; radius: height / 2 }
+                contentItem: Label {
+                    id: extraLabel
+                    text: "✓ " + extra.modelData
+                    color: Theme.selectText
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
+        PillButton {
+            implicitHeight: 32
+            iconName: "folder"
+            text: "Add a folder"
+            onClicked: folderDialog.open()
+        }
+    }
+
+    Label { text: "Access"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+    Repeater {
+        model: Logic.SWITCHES
+        delegate: RowLayout {
+            required property var modelData
+            Layout.fillWidth: true
+            spacing: 10
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                Label { text: modelData.label; color: Theme.text }
+                Label {
+                    text: modelData.hint
+                    color: Theme.textMuted
+                    font.pointSize: Theme.smallSize
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+            }
+            ThemedSwitch {
+                checked: view.perms[modelData.key] === true
+                Accessible.name: modelData.label
+                onToggled: view.change(modelData.key + "=" + (checked ? "on" : "off"))
+            }
+        }
+    }
+
+    FolderDialog {
+        id: folderDialog
+        title: "Share a folder with the app"
+        onAccepted: view.change("folders+=" + decodeURIComponent(String(selectedFolder).replace(/^file:\/\//, "")))
+    }
+}

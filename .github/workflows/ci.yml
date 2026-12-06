@@ -1,0 +1,61 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # By hand too, for a run without a push.
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  # Pure JavaScript: the window's helpers and the uQ Settings page's logic and manifest.
+  logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: node --test 'tests/**/*.test.mjs'
+
+  # Qt 6.7+, so it builds on Arch, its target distribution: the core tests (sandbox arguments,
+  # shortcuts, registry, icons, menu entries), then the real window under Xvfb. Wine itself
+  # isn't run here: containers can't make bubblewrap's namespaces.
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install Qt 6 and the test tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git cmake ninja qt6-base qt6-declarative \
+            qt6-svg qt6-tools icoutils xorg-server-xvfb xorg-xauth xdotool \
+            imagemagick ttf-dejavu
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build (warnings are errors)
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror"
+          cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+      # uQ's kits (uq/native.toml) are exactly the pinned releases, and the problem codes match
+      # uq/diag/uqexec.toml
+      - run: scripts/check-uq-native.sh
+      # Every source file is within 400 lines of code (uQ's uq-loc)
+      - run: scripts/check-loc.sh
+      - name: The window shows an app and asks before installing
+        run: sh tests/gui/smoke.sh build shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: smoke-shots
+          path: shots/
+          if-no-files-found: ignore
+
+  # The uQ Settings page (uq/): its QML tests against uQ's page test kit (tests/uq, pinned in
+  # uq/native.toml), and uqctl's own check of the uq/ folder. The job is uQ's, called here;
+  # `uq-tag` is the uQ release whose uqctl does the check. The Node tests run in `logic` above.
+  uq:
+    name: uQ Settings page
+    uses: asafelobotomy/uq/.github/workflows/app-page-check.yml@ec3e5693ad57fcf59b357b431da4d2382d7362a7 # v0.3.59
+    with:
+      uq-tag: v0.3.59
+      node-tests: ''

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=uQexec
+GenericName=Windows Apps
+Comment=Install and run Windows programs as apps, each in its own sandbox
+Exec=uqexec %f
+Icon=io.github.asafelobotomy.uqexec
+Terminal=false
+Categories=System;Emulator;
+Keywords=windows;exe;msi;wine;proton;installer;compatibility;
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-installer;application/x-ole-storage;
+StartupNotify=true
+StartupWMClass=uqexec

@@ -1,0 +1,13 @@
+#!/bin/sh
+# uQexec: inside an app's sandbox, "open this link or file" goes to the desktop through the
+# OpenURI portal (Wine's winebrowser calls xdg-open). Without the portal, nothing opens.
+[ -n "$1" ] || { echo "usage: xdg-open URL" >&2; exit 1; }
+case $1 in
+    http://* | https://* | mailto:* | ftp://*) uri=$1 ;;
+    file://*) uri=$1 ;;
+    /*) uri="file://$1" ;;
+    *) uri=$1 ;;
+esac
+exec gdbus call --session --dest org.freedesktop.portal.Desktop \
+    --object-path /org/freedesktop/portal/desktop \
+    --method org.freedesktop.portal.OpenURI.OpenURI "" "$uri" "{}" >/dev/null

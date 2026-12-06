@@ -1,0 +1,66 @@
+// Pure helpers for the window (tested in Node: tests/gui/logic.test.mjs).
+.pragma library
+
+// The permission switches, in the order the window shows them, with what each one means.
+var SWITCHES = [
+    { key: "network", label: "Internet and local network", hint: "Off: the app can't go online." },
+    { key: "display", label: "Show windows", hint: "Wayland and X11. Off only for programs without windows." },
+    { key: "sound", label: "Sound", hint: "Play and record through PipeWire." },
+    { key: "gpu", label: "Graphics acceleration", hint: "Vulkan and OpenGL for games and 3D." },
+    { key: "input", label: "Game controllers", hint: "Gamepads and joysticks." },
+    { key: "portals", label: "Desktop services", hint: "Open links in your browser, notifications." },
+    { key: "drives", label: "Removable drives", hint: "USB sticks and discs under /run/media." },
+    { key: "home", label: "Your whole home folder", hint: "Everything in your home, dotfiles included. Rarely needed." }
+];
+
+// "documents" -> "Documents"; a path stays a path.
+function folderTitle(choices, key) {
+    for (var i = 0; i < choices.length; ++i)
+        if (choices[i].key === key)
+            return choices[i].label;
+    return key;
+}
+
+// The install card's steps and which are done for the step in progress.
+var STEPS = [
+    { key: "prefix", label: "Windows folder" },
+    { key: "installer", label: "Installer" },
+    { key: "entries", label: "App menu" }
+];
+function stepState(current, key) {
+    var order = ["prepare", "prefix", "installer", "entries", "done"];
+    var c = order.indexOf(current), k = order.indexOf(key);
+    if (current === "failed" || c < 0 || k < 0)
+        return "todo";
+    if (current === "done" || c > k)
+        return "done";
+    return c === k ? "now" : "todo";
+}
+
+// "wine" -> "Wine", "proton" -> "Proton".
+function runnerLabel(r) {
+    return r === "proton" ? "Proton" : "Wine";
+}
+
+// A short line about an app for the list: "Wine · 2 programs".
+function appLine(app) {
+    var n = app.entries ? app.entries.length : 0;
+    return runnerLabel(app.runner) + " · " + n + (n === 1 ? " program" : " programs");
+}
+
+// The folders an app sees, as one line: "Documents, Downloads" / "Whole home" / "Only its own".
+function foldersLine(app, choices) {
+    if (!app.perms)
+        return "";
+    if (app.perms.home)
+        return "Whole home folder";
+    var f = app.perms.folders || [];
+    if (!f.length)
+        return "Only its own files";
+    return f.map(function (k) { return folderTitle(choices, k); }).join(", ");
+}
+
+// Is a dropped or picked URL one uQexec takes?
+function isWindowsFile(url) {
+    return /\.(exe|msi)$/i.test(String(url));
+}

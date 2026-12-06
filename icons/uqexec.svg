@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ab4f8"/>
+      <stop offset="1" stop-color="#5b7fd6"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#g)"/>
+  <!-- a four-pane window, the Windows program, held inside uQ's rounded frame (the sandbox) -->
+  <rect x="28" y="30" width="72" height="56" rx="8" fill="none" stroke="#1f1f22" stroke-width="6"/>
+  <path d="M64 30v56M28 58h72" stroke="#1f1f22" stroke-width="6"/>
+  <!-- the run arrow -->
+  <path d="M50 96l14 12 14-12" fill="none" stroke="#1f1f22" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

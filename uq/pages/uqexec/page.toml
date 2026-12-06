@@ -1,0 +1,116 @@
+# uQexec's page in uQ Settings (Apps > Windows apps). Installed to
+# /usr/share/uq/settings/pages/uqexec/ by the uqexec package; inert without uQ.
+# Reference: docs/settings-pages.md in the uQ repository. Every read and change is a `uqexec`
+# command (see `uqexec --help`); nothing here runs as root.
+uq_api = 2
+id = "uqexec"
+name = "Windows apps"
+icon = "io.github.asafelobotomy.uqexec"
+qml = "Page.qml"
+keywords = ["uqexec", "windows", "exe", "msi", "wine", "proton", "umu", "bottles", "lutris", "sandbox", "compatibility"]
+
+[[setting]]
+id = "apps"
+label = "Installed Windows apps"
+keywords = ["installed", "remove", "uninstall", "programs"]
+
+[[setting]]
+id = "runner"
+label = "New apps run on"
+keywords = ["wine", "proton", "runner", "games"]
+
+[[setting]]
+id = "proton"
+label = "Proton version"
+keywords = ["proton", "ge-proton", "umu-proton", "version"]
+
+[[setting]]
+id = "folders"
+label = "Folders new apps see"
+keywords = ["folders", "documents", "downloads", "files", "access", "sandbox"]
+
+[[setting]]
+id = "network"
+label = "Internet and local network"
+keywords = ["network", "internet", "offline", "sandbox"]
+
+[[setting]]
+id = "sound"
+label = "Sound"
+keywords = ["audio", "sound", "pipewire"]
+
+[[setting]]
+id = "gpu"
+label = "Graphics acceleration"
+keywords = ["gpu", "vulkan", "dxvk", "3d"]
+
+[[setting]]
+id = "input"
+label = "Game controllers"
+keywords = ["gamepad", "controller", "joystick"]
+
+[[setting]]
+id = "portals"
+label = "Desktop services"
+keywords = ["portal", "links", "browser", "notifications", "dbus"]
+
+[[setting]]
+id = "drives"
+label = "Removable drives"
+keywords = ["usb", "drives", "media"]
+
+[[setting]]
+id = "home"
+label = "Whole home folder"
+keywords = ["home", "everything", "dotfiles"]
+
+[[setting]]
+id = "doctor"
+label = "What uQexec uses"
+keywords = ["wine", "umu-launcher", "bubblewrap", "missing", "install"]
+
+[requires]
+bins = ["uqexec"]
+
+# ---- reads
+
+# The installed apps with their entries and permissions.
+[[command]]
+id = "apps"
+argv = ["/usr/bin/uqexec", "list", "--json"]
+output = "json"
+timeout_ms = 8000
+watch = { files = ["~/.local/share/uqexec/apps"] }
+
+# The defaults for new apps, from ~/.config/uqexec/config.json.
+[[command]]
+id = "config"
+argv = ["/usr/bin/uqexec", "config", "--json"]
+output = "json"
+timeout_ms = 8000
+watch = { files = ["~/.config/uqexec/config.json"] }
+
+# Which of Wine, umu-launcher, bubblewrap, xdg-dbus-proxy and icoutils are installed.
+[[command]]
+id = "doctor"
+argv = ["/usr/bin/uqexec", "doctor", "--json"]
+output = "json"
+timeout_ms = 8000
+
+# ---- writes
+
+[[command]]
+id = "config-set"
+argv = ["/usr/bin/uqexec", "config"]
+output = "text"
+timeout_ms = 8000
+args = [{ name = "key", pattern = "^(runner|proton|folders|home|network|display|sound|gpu|input|portals|drives)$" }, { name = "value", pattern = "^(wine|proton|on|off|UMU-Proton|GE-Proton[A-Za-z0-9._-]{0,40}|(documents|download|pictures|music|videos|desktop|/[A-Za-z0-9 ._+@'()/-]{1,200})?(,(documents|download|pictures|music|videos|desktop|/[A-Za-z0-9 ._+@'()/-]{1,200}))*)$" }]
+
+# Removes an app: its menu entries, icons and folder (to the trash).
+[[command]]
+id = "remove"
+argv = ["/usr/bin/uqexec", "remove"]
+output = "text"
+timeout_ms = 30000
+args = [{ name = "id", pattern = "^[a-z0-9]+(-[a-z0-9]+)*$" }]
+confirm = "Remove this Windows app? Its folder (with anything saved inside it) moves to the trash."
