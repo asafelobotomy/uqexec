@@ -42,6 +42,9 @@ struct Command {
     QMap<QString, QString> env;
     QStringList readOnly;  // e.g. the folder of an installer being run
     QStringList readWrite; // e.g. umu's shared Proton and runtime folders
+    // Runs a sandbox of its own inside (umu's Steam runtime, through pressure-vessel's bwrap),
+    // which writes its uid map under /proc: /proc is bound writable instead of read-only.
+    bool nestsSandbox = false;
 };
 
 /// ["bwrap", ...options..., "--", argv...] for `app` with its permissions.

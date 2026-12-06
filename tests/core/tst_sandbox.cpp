@@ -25,7 +25,11 @@ class TstSandbox : public QObject
         h.dbusProxy = QStringLiteral("/run/user/1000/uqexec/x.bus");
         h.passEnv.insert(QStringLiteral("LANG"), QStringLiteral("en_GB.UTF-8"));
         h.exists = [](const QString &p) { return !p.contains(QLatin1String("missing")); };
-        h.glob = [](const QString &) { return QStringList{QStringLiteral("/dev/hidraw0")}; };
+        h.glob = [](const QString &pattern) {
+            if (pattern.startsWith(QLatin1String("/dev/nvidia")))
+                return QStringList{QStringLiteral("/dev/nvidia0"), QStringLiteral("/dev/nvidiactl"), QStringLiteral("/dev/nvidia-caps")};
+            return QStringList{QStringLiteral("/dev/hidraw0")};
+        };
         return h;
     }
     static AppRecord app()
@@ -70,6 +74,11 @@ private slots:
         QVERIFY(has(argv, {QStringLiteral("--ro-bind"), QStringLiteral("/usr"), QStringLiteral("/usr")}));
         QVERIFY(has(argv, {QStringLiteral("--dev-bind"), QStringLiteral("/dev/dri"), QStringLiteral("/dev/dri")}));
         QVERIFY(has(argv, {QStringLiteral("--dev-bind"), QStringLiteral("/dev/hidraw0"), QStringLiteral("/dev/hidraw0")}));
+        // NVIDIA's driver needs its own nodes besides /dev/dri.
+        QVERIFY(has(argv, {QStringLiteral("--dev-bind"), QStringLiteral("/dev/nvidiactl"), QStringLiteral("/dev/nvidiactl")}));
+        QVERIFY(has(argv, {QStringLiteral("--dev-bind"), QStringLiteral("/dev/nvidia-caps"), QStringLiteral("/dev/nvidia-caps")}));
+        // Wine runs nothing sandboxed inside, so /proc stays read-only.
+        QVERIFY(has(argv, {QStringLiteral("--ro-bind"), QStringLiteral("/proc"), QStringLiteral("/proc")}));
         // Display, sound and the filtered bus land in the sandbox's own runtime dir.
         QVERIFY(has(argv, {QStringLiteral("--ro-bind"), QStringLiteral("/run/user/1000/wayland-1"), QStringLiteral("/run/user/1000/wayland-0")}));
         QVERIFY(has(argv, {QStringLiteral("--ro-bind"), QStringLiteral("/tmp/.X11-unix/X0"), QStringLiteral("/tmp/.X11-unix/X0")}));
@@ -89,6 +98,7 @@ private slots:
         const QStringList argv = bwrapArgs(a, host(), Command{{QStringLiteral("true")}, {}, {}, {}, {}});
         QVERIFY(argv.contains(QStringLiteral("--unshare-net")));
         QVERIFY(!argv.contains(QStringLiteral("/dev/dri")));
+        QVERIFY(!argv.contains(QStringLiteral("/dev/nvidiactl")));
         QVERIFY(!argv.contains(QStringLiteral("/dev/input")));
         QVERIFY(!argv.contains(QStringLiteral("DISPLAY")));
         QVERIFY(!argv.contains(QStringLiteral("DBUS_SESSION_BUS_ADDRESS")));
@@ -122,6 +132,9 @@ private slots:
         QCOMPARE(p.env.value(QStringLiteral("PROTONPATH")), QStringLiteral("GE-Proton10-34"));
         QVERIFY(p.readOnly.isEmpty()); // the program is the app's own
         QVERIFY(!p.readWrite.isEmpty()); // umu's shared Proton and runtime
+        // umu starts the Steam runtime in a bwrap of its own, which writes its uid map in /proc.
+        QVERIFY(p.nestsSandbox);
+        QVERIFY(has(bwrapArgs(a, host(), p), {QStringLiteral("--bind"), QStringLiteral("/proc"), QStringLiteral("/proc")}));
 
         a.runner = QStringLiteral("wine");
         a.display = QStringLiteral("wayland");
