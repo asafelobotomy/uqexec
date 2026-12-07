@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 — 2026-12-07
+
+- uQ's shared kits at 1.2.0. uq-consts 1.2.0 teaches its path helpers about Flatpak; uQexec
+  only carries its QML files (`UqThemeBase.qml`, `UqPick.qml`), where just the version line
+  changes, so nothing looks or works differently. CI's shared uQ workflows are pinned at uQ 0.3.85.
+
 ## 0.1.1 — 2026-12-06
 
 - Graphics on NVIDIA's own driver: the sandbox now has `/dev/nvidia*` besides `/dev/dri`, so
