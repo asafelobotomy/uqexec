@@ -4,11 +4,14 @@
 
 #include "apprecord.h"
 
+#include <QStringList>
+
 namespace uqexec {
 
-/// The text of entry `n`'s desktop file.
-QString desktopText(const AppRecord &app, int n);
-/// Writes every entry's desktop file and removes ones left from entries that are gone.
+/// The text of entry `n`'s desktop file; `mimeTypes` are the file types it opens (MimeType=).
+QString desktopText(const AppRecord &app, int n, const QStringList &mimeTypes = {});
+/// Writes every entry's desktop file (with the file types its program registered in the prefix),
+/// leaves unchanged ones as they are and removes ones left from entries that are gone.
 bool writeDesktopFiles(const AppRecord &app, QString *error = nullptr);
 /// Removes every desktop file of the app (any uqexec-<id>-*.desktop).
 void removeDesktopFiles(const QString &id);

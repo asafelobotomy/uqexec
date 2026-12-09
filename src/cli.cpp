@@ -1,4 +1,5 @@
 #include "cli.h"
+#include "desktop.h"
 #include "apprecord.h"
 #include "clijson.h"
 #include "config.h"
@@ -84,6 +85,10 @@ int launchApp(const QString &id, int entry, const QStringList &files, QTextStrea
     const int code = Session::runBlocking(app, cmd, QStringLiteral("run"), &e);
     if (code < 0 && !e.isEmpty())
         err << "uqexec: " << e << Qt::endl;
+    // Programs often register their file types on first run: pick them up for "Open with".
+    QString de;
+    if (!writeDesktopFiles(app, &de))
+        qWarning("uqexec: can't refresh the menu entries of %s: %s", qPrintable(id), qPrintable(de));
     return code < 0 ? 1 : code;
 }
 

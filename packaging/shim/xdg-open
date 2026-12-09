@@ -1,13 +1,95 @@
 #!/bin/sh
 # uQexec: inside an app's sandbox, "open this link or file" goes to the desktop through the
 # OpenURI portal (Wine's winebrowser calls xdg-open). Without the portal, nothing opens.
+#
+# A file's path is the sandbox's view of it. Folders the app was given are bound at their real
+# paths, but the app's own home is the real home's path over its own folder, and /tmp is its own
+# too: the desktop would open a different file (or none). Those paths are turned into the real
+# ones first: $HOME/x -> $UQEXEC_APP_DIR/home/x, /tmp/x -> $UQEXEC_APP_DIR/tmp/x.
 [ -n "$1" ] || { echo "usage: xdg-open URL" >&2; exit 1; }
+
+# file:///a%20b -> /a b (a local file URI, with its %XX escapes undone).
+from_uri() {
+    s=${1#file://}
+    case $s in /*) ;; *) s=/${s#*/} ;; esac # file://host/path: the host part goes
+    while [ -n "$s" ]; do
+        case $s in
+            %[0-9A-Fa-f][0-9A-Fa-f]*)
+                h=${s#%}
+                h=${h%"${h#??}"}
+                printf "\\$(printf '%o' "0x$h")"
+                s=${s#%??}
+                ;;
+            *)
+                c=${s%"${s#?}"}
+                printf '%s' "$c"
+                s=${s#?}
+                ;;
+        esac
+    done
+}
+
+# Is $1 inside $2 (or $2 itself)?
+inside() { case $1 in "$2" | "$2"/*) return 0 ;; esac; return 1; }
+
+# The desktop's path for a path seen inside the sandbox.
+real_path() {
+    p=$1
+    [ -n "$UQEXEC_APP_DIR" ] || { printf '%s' "$p"; return; }
+    if inside "$p" /tmp; then
+        printf '%s' "$UQEXEC_APP_DIR/tmp${p#/tmp}"
+        return
+    fi
+    if [ "$UQEXEC_OWN_HOME" = 1 ] && [ -n "$HOME" ] && inside "$p" "$HOME"; then
+        # Shared folders (one per line) are the real ones: leave those paths as they are.
+        old_ifs=$IFS
+        IFS='
+'
+        for s in $UQEXEC_SHARED; do
+            if [ -n "$s" ] && inside "$p" "$s"; then
+                IFS=$old_ifs
+                printf '%s' "$p"
+                return
+            fi
+        done
+        IFS=$old_ifs
+        printf '%s' "$UQEXEC_APP_DIR/home${p#"$HOME"}"
+        return
+    fi
+    printf '%s' "$p"
+}
+
+# A path as a file:// URI, with everything but unreserved characters and / escaped.
+to_uri() {
+    printf 'file://'
+    printf '%s' "$1" | od -An -tx1 -v | tr -s ' \n' '  ' | tr ' ' '\n' | while read -r h; do
+        [ -n "$h" ] || continue
+        c=$(printf "\\$(printf '%03o' "0x$h")")
+        case $c in
+            [A-Za-z0-9/._~-]) printf '%s' "$c" ;;
+            *) printf '%%%s' "$(printf '%s' "$h" | tr 'a-f' 'A-F')" ;;
+        esac
+    done
+}
+
+# A Windows path (winebrowser passes "file:///C:/x" on as "file://C:\x"): Wine knows where it is.
+dos_path() {
+    d=${1#file://}
+    d=${d#/}
+    command -v winepath >/dev/null 2>&1 && winepath -u "$d" 2>/dev/null
+}
+
 case $1 in
-    http://* | https://* | mailto:* | ftp://*) uri=$1 ;;
-    file://*) uri=$1 ;;
-    /*) uri="file://$1" ;;
+    file://[A-Za-z]:* | file:///[A-Za-z]:* | [A-Za-z]:[\\/]*)
+        p=$(dos_path "$1")
+        [ -n "$p" ] || { echo "xdg-open: can't find $1" >&2; exit 1; }
+        uri=$(to_uri "$(real_path "$p")")
+        ;;
+    file://*) uri=$(to_uri "$(real_path "$(from_uri "$1")")") ;;
+    /*) uri=$(to_uri "$(real_path "$1")") ;;
     *) uri=$1 ;;
 esac
+[ -n "$UQEXEC_SHIM_ECHO" ] && { printf '%s\n' "$uri"; exit 0; } # for the tests
 exec gdbus call --session --dest org.freedesktop.portal.Desktop \
     --object-path /org/freedesktop/portal/desktop \
     --method org.freedesktop.portal.OpenURI.OpenURI "" "$uri" "{}" >/dev/null
