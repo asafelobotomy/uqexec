@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: 22
       - run: node --test 'tests/**/*.test.mjs'
+      # The sandbox's xdg-open shim, under dash (Ubuntu's sh) and bash (Arch's sh).
+      - run: sh tests/shim/xdg-open.test.sh && RUN=bash sh tests/shim/xdg-open.test.sh
 
   # Qt 6.7+, so it builds on Arch, its target distribution: the core tests (sandbox arguments,
   # shortcuts, registry, icons, menu entries), then the real window under Xvfb. Wine itself

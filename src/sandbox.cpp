@@ -113,6 +113,18 @@ QStringList bwrapArgs(const AppRecord &app, const Host &host, const Command &cmd
     for (const QString &ro : cmd.readOnly)
         b.bind(QStringLiteral("--ro-bind"), ro);
 
+    // /run is the sandbox's own, but /etc/resolv.conf is often a link into it: systemd-resolved
+    // (/run/systemd/resolve/stub-resolv.conf, and nss-resolve's socket beside it) or
+    // NetworkManager in symlink mode. Without them names don't resolve and nothing connects.
+    if (p.network) {
+        b.bind(QStringLiteral("--ro-bind"), QStringLiteral("/run/systemd/resolve"));
+        b.bind(QStringLiteral("--ro-bind"), QStringLiteral("/run/NetworkManager/resolv.conf"));
+        b.bind(QStringLiteral("--ro-bind"), QStringLiteral("/run/NetworkManager/no-stub-resolv.conf"));
+    }
+    // Printing: Wine prints through CUPS's socket (Flatpak's --socket=cups does the same).
+    if (p.display)
+        b.bind(QStringLiteral("--ro-bind"), QStringLiteral("/run/cups/cups.sock"));
+
     // The desktop: display, sound and the filtered bus, under the sandbox's own runtime dir.
     b.add({QStringLiteral("--clearenv")});
     if (p.display) {
@@ -151,6 +163,23 @@ QStringList bwrapArgs(const AppRecord &app, const Host &host, const Command &cmd
     b.env(QStringLiteral("XDG_RUNTIME_DIR"), run);
     b.env(QStringLiteral("PATH"), QStringLiteral("/usr/lib/uqexec/bin:/usr/local/bin:/usr/bin"));
     b.env(QStringLiteral("UQEXEC_APP"), app.id);
+    // For xdg-open: a file in the app's own home or /tmp is somewhere else on the desktop's side,
+    // so the shim turns those paths into the real ones before the portal opens them.
+    b.env(QStringLiteral("UQEXEC_APP_DIR"), app.dir());
+    if (!p.home) {
+        QStringList shared{app.dir()};
+        for (const QString &f : p.folders) {
+            const QString path = resolveFolder(f);
+            if (!path.isEmpty())
+                shared.append(path);
+        }
+        if (p.drives)
+            shared.append(QStringLiteral("/run/media"));
+        shared.append(cmd.readWrite);
+        shared.append(cmd.readOnly);
+        b.env(QStringLiteral("UQEXEC_OWN_HOME"), QStringLiteral("1"));
+        b.env(QStringLiteral("UQEXEC_SHARED"), shared.join(u'\n'));
+    }
     // An empty value takes the variable away (a Wayland-only app drops DISPLAY).
     for (auto it = cmd.env.cbegin(); it != cmd.env.cend(); ++it) {
         if (it.value().isEmpty())

@@ -87,6 +87,15 @@ private slots:
         QVERIFY(has(argv, {QStringLiteral("--ro-bind"), QStringLiteral("/run/user/1000/uqexec/x.bus"), QStringLiteral("/run/user/1000/bus")}));
         QVERIFY(argv.contains(QStringLiteral("--clearenv")));
         QVERIFY(has(argv, {QStringLiteral("--setenv"), QStringLiteral("LANG"), QStringLiteral("en_GB.UTF-8")}));
+        // DNS when /etc/resolv.conf points into /run; printing through CUPS's socket.
+        QVERIFY(has(argv, {QStringLiteral("--ro-bind"), QStringLiteral("/run/systemd/resolve"), QStringLiteral("/run/systemd/resolve")}));
+        QVERIFY(has(argv, {QStringLiteral("--ro-bind"), QStringLiteral("/run/cups/cups.sock"), QStringLiteral("/run/cups/cups.sock")}));
+        // xdg-open learns which paths are the real ones and which are the app's own.
+        QVERIFY(has(argv, {QStringLiteral("--setenv"), QStringLiteral("UQEXEC_APP_DIR"), a.dir()}));
+        QVERIFY(has(argv, {QStringLiteral("--setenv"), QStringLiteral("UQEXEC_OWN_HOME"), QStringLiteral("1")}));
+        const int shared = argv.indexOf(QStringLiteral("UQEXEC_SHARED"));
+        QVERIFY(shared > 0);
+        QVERIFY(argv.at(shared + 1).split(u'\n').contains(a.dir()));
     }
 
     void closedDown()
@@ -105,6 +114,8 @@ private slots:
         QVERIFY(!argv.contains(QStringLiteral("/run/user/1000/pipewire-0")));
         QVERIFY(has(argv, {QStringLiteral("--bind"), QStringLiteral("/mnt/games"), QStringLiteral("/mnt/games")}));
         QVERIFY(!argv.contains(QStringLiteral("/missing/dir"))); // a folder that isn't there is skipped
+        QVERIFY(!argv.contains(QStringLiteral("/run/systemd/resolve"))); // no network, no DNS
+        QVERIFY(!argv.contains(QStringLiteral("/run/cups/cups.sock")));
     }
 
     void wholeHome()
@@ -113,6 +124,7 @@ private slots:
         a.perms.home = true;
         const QStringList argv = bwrapArgs(a, host(), Command{{QStringLiteral("true")}, {}, {}, {}, {}});
         QVERIFY(has(argv, {QStringLiteral("--bind"), QStringLiteral("/home/me"), QStringLiteral("/home/me")}));
+        QVERIFY(!argv.contains(QStringLiteral("UQEXEC_OWN_HOME"))); // home is the real one
     }
 
     void runners()

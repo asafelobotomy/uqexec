@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.3 — 2026-12-09
+
+Windows apps work with the rest of the desktop.
+
+- **Open with.** A Windows app's menu entries now carry the file types its program registered
+  in its prefix (`HKCR\.ext` -> ProgID -> `shell\open\command`), so 7-Zip shows up in "Open
+  with" for .7z files, and double-clicking a file can open it in the Windows app you choose.
+  Programs, links and scripts (.exe, .lnk, .bat ...) are never taken over. Types a program
+  registers on its first run are picked up when it closes. Unchanged menu files are left alone.
+- **Opening files from a Windows app.** A file in the app's own home or its `/tmp` has a
+  different path on the desktop's side; xdg-open sent the sandbox path, so the desktop opened the
+  wrong file or none. The shim now turns those paths into the real ones (and undoes and redoes
+  `%XX` escapes); files in the shared folders keep their paths.
+- **Names resolve on systemd-resolved and NetworkManager-symlink systems.** `/etc/resolv.conf`
+  is a link into `/run` there, and the sandbox has a `/run` of its own: apps with network now see
+  `/run/systemd/resolve` (and NetworkManager's resolv.conf files) read-only.
+- **Printing.** Apps on screen see CUPS's socket, so Wine's print dialog lists your printers.
+
 ## 0.1.2 — 2026-12-07
 
 - uQ's shared kits at 1.2.0. uq-consts 1.2.0 teaches its path helpers about Flatpak; uQexec
