@@ -40,6 +40,7 @@ signals:
     void finished(int exitCode, const QString &error);
 
 private:
+    void startTrayBridge();
     void readOutput();
     void done(int code, QProcess::ExitStatus status);
     void stopProxy();

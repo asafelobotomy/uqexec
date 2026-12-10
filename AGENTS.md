@@ -7,6 +7,7 @@
 | `src/lnk, peinfo, icons, discover, desktop` | .lnk and PE parsing, hicolor icons (icoutils), what an installer added (shortcuts, App Paths, Uninstall names), .desktop files |
 | `src/filetypes` | file types a program registered in its prefix (HKCR), as `MimeType=` for "Open with" |
 | `packaging/shim/xdg-open` | links and files a Windows app opens go to the OpenURI portal; own-home and `/tmp` paths become real ones (`tests/shim`) |
+| `third_party/xembed-sni-proxy` | KDE's XEmbed to StatusNotifierItem proxy, built as `uqexec-tray` (vendored, LGPL; changes marked "uQexec:") |
 | `src/installer` | prefix, installer, menu entries; a failed install goes to the trash |
 | `src/cli, clijson` | the CLI; the uQ page uses only `--json` reads and `config`/`remove` |
 | `src/app` | the `App` QML singleton |

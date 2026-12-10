@@ -30,7 +30,7 @@ jobs:
       - name: Install Qt 6 and the test tools
         run: |
           pacman -Syu --noconfirm --needed base-devel git cmake ninja qt6-base qt6-declarative \
-            qt6-svg qt6-tools icoutils xorg-server-xvfb xorg-xauth xdotool \
+            qt6-svg qt6-tools kwindowsystem libxtst xcb-util xcb-util-image xcb-util-wm icoutils xorg-server-xvfb xorg-xauth xdotool \
             imagemagick ttf-dejavu
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build (warnings are errors)

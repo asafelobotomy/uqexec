@@ -111,6 +111,8 @@ bool Session::start(const AppRecord &app, const Command &cmd, const QString &log
     Host host = Host::current();
     if (startProxy(app, &m_socket))
         host.dbusProxy = m_socket;
+    if (app.perms.display && app.display != QLatin1String("wayland") && !host.x11Display.isEmpty())
+        startTrayBridge();
     const QStringList argv = bwrapArgs(app, host, cmd);
     if (!qEnvironmentVariableIsEmpty("UQEXEC_DEBUG"))
         m_log.write("# " + argv.join(u' ').toUtf8() + '\n');
@@ -134,6 +136,22 @@ bool Session::start(const AppRecord &app, const Command &cmd, const QString &log
         return false;
     }
     return true;
+}
+
+void Session::startTrayBridge()
+{
+    // Wine shows tray icons as XEmbed icons only; uQ's bar shows StatusNotifierItems. The bridge
+    // runs outside the sandbox, one per session (it quits at once when one is already running).
+    const QString bridge = QStringLiteral(UQEXEC_LIBDIR "/uqexec/uqexec-tray");
+    if (qEnvironmentVariable("UQEXEC_TRAY") == QLatin1String("0") || !QFileInfo(bridge).isExecutable())
+        return;
+    QProcess p;
+    p.setProgram(bridge);
+    p.setStandardOutputFile(QProcess::nullDevice());
+    p.setStandardErrorFile(QProcess::nullDevice());
+    if (!p.startDetached())
+        qWarning("[UQEXEC-007] the tray bridge (%s) did not start: tray icons of Windows apps won't show",
+                 qPrintable(bridge));
 }
 
 bool Session::isRunning() const { return m_proc.state() != QProcess::NotRunning; }

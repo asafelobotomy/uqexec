@@ -44,3 +44,10 @@ severity = "warn"
 title = "A Windows app's program is gone"
 means = "A menu entry points at a program that is no longer in the app's Windows folder, usually because the app uninstalled or updated itself to a new place."
 fix = "Open uQexec, pick the app and use Add program to point the menu at the new program, or remove the old entry."
+
+[[code]]
+id = "UQEXEC-007"
+severity = "warn"
+title = "The tray bridge didn't start"
+means = "Windows apps draw their tray icons the old X11 way (XEmbed), and uQ's bar shows the newer kind. uQexec starts a small bridge, uqexec-tray, to turn one into the other; it could not start, so tray icons of Windows apps don't show."
+fix = "Check /usr/lib/uqexec/uqexec-tray exists and runs (reinstall uqexec if not). Run it in a terminal to see why it stops."
