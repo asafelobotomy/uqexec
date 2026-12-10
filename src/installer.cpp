@@ -1,4 +1,5 @@
 #include "installer.h"
+#include "certstore.h"
 #include "localcert.h"
 #include "config.h"
 #include "desktop.h"
@@ -66,6 +67,7 @@ void Installer::bootDone(int code, const QString &error)
     }
     m_before = snapshot(m_app.prefix());
     m_namesBefore = uninstallNames(m_app.prefix());
+    m_rootsBefore = wineRoots(m_app.prefix()).keys(); // Linux's own, which Wine copied in
     if (m_opt.portable || !inspectExe(m_file).installer) {
         // A program on its own: it gets its own folder on the C: drive.
         const QString dir = m_app.prefix() + QStringLiteral("/drive_c/Program Files/") + m_app.name;
@@ -151,6 +153,9 @@ void Installer::collect()
         fail(err);
         return;
     }
+    // Roots the installer added are the app's: say so once (certstore.h).
+    writeKnownRoots(m_app, m_rootsBefore);
+    noticeNewRoots(m_app);
     m_running = false;
     m_step = 4;
     emit stage(QStringLiteral("done"), QStringLiteral("%1 is in your app menu").arg(m_app.name));

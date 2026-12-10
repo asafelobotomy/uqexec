@@ -31,6 +31,10 @@ They start, show in the dock and close like any other app. Built on Wine, with P
   (or empty space anywhere in it) has Open in uQexec, Open its C: drive and the Windows tools.
   Other Wine prefixes (~/.wine) get their C: drive and the Windows tools; Proton's and Bottles'
   get only their C: drive.
+- **Certificates**: an app that makes its local HTTPS certificate with Windows-only tools
+  (Lovense Connect) gets one made by uQexec from a recipe (`certs/*.json`), limited to the app's
+  own names. Roots an app adds to its Windows trust list are listed on its page; Linux apps trust
+  either only when you say so (`uqexec certs ID`, `uqexec trust ID on|off`).
 - **Remove** takes away the app's menu entries and icons and moves its folder to the trash.
 - **uQ Settings › Windows apps**: the installed apps, and the defaults new apps get.
 

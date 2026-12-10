@@ -1,9 +1,11 @@
 // Local HTTPS certificates (localcert.h): Lovense Connect's files, made with the real openssl.
 #include "apprecord.h"
+#include "certrecipe.h"
 #include "localcert.h"
 
 #include <QCryptographicHash>
 #include <QDir>
+#include <QJsonArray>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -53,6 +55,37 @@ private slots:
     {
         QVERIFY(m_dir.isValid());
         qputenv("UQEXEC_DATA_HOME", m_dir.path().toUtf8());
+        qputenv("UQEXEC_CERT_RECIPES", QByteArray(QT_TESTCASE_SOURCEDIR "/certs"));
+    }
+
+    // uQexec's own recipes load, and a recipe that could vouch for more than its app is refused.
+    void recipes()
+    {
+        const QList<CertRecipe> all = loadRecipes();
+        QVERIFY(std::any_of(all.begin(), all.end(), [](const CertRecipe &r) { return r.name == QLatin1String("Lovense Connect"); }));
+        const QJsonObject good{{QStringLiteral("name"), QStringLiteral("X")}, {QStringLiteral("detect"), QStringLiteral("AppData/x")},
+                               {QStringLiteral("dir"), QStringLiteral("AppData/y")},
+                               {QStringLiteral("domains"), QJsonArray{QStringLiteral("x.example")}},
+                               {QStringLiteral("hostnames"), QJsonArray{QStringLiteral("local.x.example")}},
+                               {QStringLiteral("files"), QJsonObject{{QStringLiteral("a.cer"), QStringLiteral("root.der")}}}};
+        QCOMPARE(CertRecipe::fromJson(good).problem(), QString());
+        auto with = [&](const QString &k, const QJsonValue &v) { QJsonObject o = good; o.insert(k, v); return CertRecipe::fromJson(o).problem(); };
+        QVERIFY(!with(QStringLiteral("domains"), QJsonArray{}).isEmpty());
+        QVERIFY(!with(QStringLiteral("domains"), QJsonArray{QStringLiteral("com")}).isEmpty());
+        QVERIFY(!with(QStringLiteral("domains"), QJsonArray{QStringLiteral("*.example")}).isEmpty());
+        QVERIFY(!with(QStringLiteral("hostnames"), QJsonArray{QStringLiteral("bank.example.com")}).isEmpty());
+        QVERIFY(!with(QStringLiteral("dir"), QStringLiteral("../../.ssh")).isEmpty());
+        QVERIFY(!with(QStringLiteral("files"), QJsonObject{{QStringLiteral("../a"), QStringLiteral("root.der")}}).isEmpty());
+        QVERIFY(!with(QStringLiteral("files"), QJsonObject{{QStringLiteral("a"), QStringLiteral("root.key")}}).isEmpty()); // never the root key
+        QVERIFY(!with(QStringLiteral("lan"), true).isEmpty()); // lan needs a lanHostname
+        const QJsonObject filled = fillTemplate(QJsonObject{{QStringLiteral("t"), QStringLiteral("${rootThumbprint}")},
+                                                            {QStringLiteral("n"), QJsonObject{{QStringLiteral("h"), QStringLiteral("${hostnames}")}}},
+                                                            {QStringLiteral("keep"), QStringLiteral("${nope}")}},
+                                                {{QStringLiteral("rootThumbprint"), QStringLiteral("AB")},
+                                                 {QStringLiteral("hostnames"), QJsonArray{QStringLiteral("h1")}}});
+        QCOMPARE(filled.value(QLatin1String("t")).toString(), QStringLiteral("AB"));
+        QCOMPARE(filled.value(QLatin1String("n")).toObject().value(QLatin1String("h")).toArray().first().toString(), QStringLiteral("h1"));
+        QCOMPARE(filled.value(QLatin1String("keep")).toString(), QStringLiteral("${nope}"));
     }
 
     void names()
@@ -62,11 +95,12 @@ private slots:
         QVERIFY(!isPrivateIpv4(QStringLiteral("172.32.0.1")));
         QVERIFY(!isPrivateIpv4(QStringLiteral("8.8.8.8")));
         QVERIFY(!isPrivateIpv4(QStringLiteral("127.0.0.1"))); // loopback is added on its own
-        const CertNames n = lovenseNames({QStringLiteral("192.168.1.5"), QStringLiteral("10.0.0.2"), QStringLiteral("10.0.0.2")});
+        const CertRecipe lov = matchRecipe(lovense().prefix(), loadRecipes()).recipe;
+        const CertNames n = certNames(lov, {QStringLiteral("192.168.1.5"), QStringLiteral("10.0.0.2"), QStringLiteral("10.0.0.2")});
         QCOMPARE(n.hostnames, (QStringList{QStringLiteral("127-0-0-1.lovense.club"), QStringLiteral("10-0-0-2.lovense.club"),
                                            QStringLiteral("192-168-1-5.lovense.club")}));
         QCOMPARE(n.ips, (QStringList{QStringLiteral("127.0.0.1"), QStringLiteral("10.0.0.2"), QStringLiteral("192.168.1.5")}));
-        const QString cnf = opensslConfig(QStringLiteral("Root"), n);
+        const QString cnf = opensslConfig(QStringLiteral("Root"), lov, n);
         QVERIFY(cnf.contains(QLatin1String("nameConstraints = critical,permitted;DNS:lovense.club")));
         QVERIFY(cnf.contains(QLatin1String("pathlen:0")));
         QVERIFY(cnf.contains(QLatin1String("DNS:192-168-1-5.lovense.club")));
@@ -76,19 +110,22 @@ private slots:
     {
         AppRecord a;
         a.id = QStringLiteral("notepad");
-        QVERIFY(lovenseCertTarget(a.prefix()).isEmpty());
+        QVERIFY(!matchRecipe(a.prefix(), loadRecipes()).found);
         QVERIFY(prepareLocalCert(a));
-        QVERIFY(!hasLocalCert(a.id));
+        QVERIFY(localRootFile(a.id).isEmpty());
     }
 
     void lovenseFiles()
     {
         const AppRecord a = lovense();
-        const QString target = lovenseCertTarget(a.prefix());
+        const RecipeMatch match = matchRecipe(a.prefix(), loadRecipes());
+        QVERIFY(match.found);
+        const QString target = match.userDir + u'/' + match.recipe.dir;
         QVERIFY(target.endsWith(QLatin1String("/users/me/AppData/Roaming/Lovense/LocalHttps")));
         QString e;
         QVERIFY2(prepareLocalCert(a, &e), qPrintable(e));
-        QVERIFY(hasLocalCert(a.id));
+        QVERIFY(!localRootFile(a.id).isEmpty());
+        QCOMPARE(localRootRecipe(a.id), QStringLiteral("Lovense Connect"));
         // The app's files; the root key stays with uQexec, the server key only in the PFX.
         for (const char *f : {"root-ca.cer", "connect-server.cer", "connect-server.pfx", "connect-server.passphrase", "connect-server.json"})
             QVERIFY2(QFile::exists(target + u'/' + QLatin1String(f)), f);

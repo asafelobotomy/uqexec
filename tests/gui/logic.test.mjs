@@ -43,3 +43,11 @@ test("isWindowsFile", () => {
   assert.ok(!L.isWindowsFile("/tmp/readme.txt"));
   assert.ok(!L.isWindowsFile("/tmp/x.exe.txt"));
 });
+
+test("certSummary", () => {
+  assert.equal(L.certSummary({ source: "uqexec", recipe: "Lovense Connect", broad: false, trusted: true,
+                               permitted: ["DNS:lovense.club", "IP:127.0.0.0/255.0.0.0"] }),
+               "Made by uQexec for Lovense Connect · only lovense.club and local addresses · trusted on this computer");
+  assert.equal(L.certSummary({ source: "app", broad: true, trusted: false, permitted: [] }),
+               "Added by the app · could vouch for any website · not trusted on Linux");
+});

@@ -17,5 +17,7 @@ int runInfoCli(const QString &cmd, const QStringList &rest, bool json, QTextStre
 QJsonObject appJson(const AppRecord &app);
 /// Which programs are installed: {wine, umu-run, bwrap, xdg-dbus-proxy, wrestool, ...: bool}.
 QJsonObject doctorJson();
+struct CertEntry;
+QJsonObject certJson(const CertEntry &c);
 
 } // namespace uqexec

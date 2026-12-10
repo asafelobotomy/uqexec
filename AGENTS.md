@@ -8,7 +8,8 @@
 | `src/filetypes` | file types a program registered in its prefix (HKCR), as `MimeType=` for "Open with" |
 | `packaging/shim/xdg-open` | links and files a Windows app opens go to the OpenURI portal; own-home and `/tmp` paths become real ones (`tests/shim`) |
 | `third_party/xembed-sni-proxy` | KDE's XEmbed to StatusNotifierItem proxy, built as `uqexec-tray` (vendored, LGPL; changes marked "uQexec:") |
-| `src/localcert` | local HTTPS certificates apps make with Windows-only tools (Lovense Connect): openssl, name-constrained root kept out of sandboxes, `uqexec trust` |
+| `src/localcert, certrecipe` | local HTTPS certificates apps make with Windows-only tools, from recipes in `certs/*.json` (Lovense Connect): openssl, name-constrained root kept out of sandboxes |
+| `src/certstore` | roots an app added to its prefix's Root store (user.reg/system.reg blobs), told apart from Linux's and Wine's own; `uqexec certs`/`trust` via pkexec trust anchor |
 | `src/foreign` | Wine tools for prefixes uQexec didn't make (`tool --prefix`): unsandboxed, Arch's Wine; Proton and Bottles prefixes refused |
 | `src/installer` | prefix, installer, menu entries; a failed install goes to the trash |
 | `src/cli, clijson` | the CLI; the uQ page uses only `--json` reads and `config`/`remove` |
