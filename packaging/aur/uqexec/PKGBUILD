@@ -9,9 +9,11 @@ pkgrel=1
 pkgdesc="uQ's Windows app support: install and run .exe and .msi programs in their own sandbox, with app menu entries"
 arch=('x86_64')
 url='https://github.com/asafelobotomy/uqexec'
-license=('GPL-3.0-or-later')
+license=('GPL-3.0-or-later' 'LGPL-2.1-or-later')
 depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'glibc' 'gcc-libs' 'hicolor-icon-theme'
-         'wine' 'wine-mono' 'wine-gecko' 'bubblewrap' 'xdg-dbus-proxy' 'icoutils' 'glib2')
+         'wine' 'wine-mono' 'wine-gecko' 'bubblewrap' 'xdg-dbus-proxy' 'icoutils' 'glib2'
+         # uqexec-tray, the tray bridge (KDE's xembed-sni-proxy, vendored)
+         'kwindowsystem' 'libx11' 'libxcb' 'libxtst' 'xcb-util' 'xcb-util-image' 'xcb-util-wm')
 makedepends=('cmake' 'ninja' 'qt6-tools')
 optdepends=('umu-launcher: run apps and games on Proton (multilib)'
             'qt6-wayland: run the window natively on Wayland'

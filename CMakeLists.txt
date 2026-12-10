@@ -12,6 +12,7 @@ option(UQEXEC_TESTS "Build the core tests" ON)
 find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui Quick QuickControls2)
 qt_standard_project_setup(REQUIRES 6.7)
 qt_policy(SET QTP0004 NEW)
+include(GNUInstallDirs)
 
 # Everything that needs no window: app records, permissions, the sandbox, runners, shortcuts,
 # icons, menu entries, installing. The CLI and the tests use only this.
@@ -36,7 +37,8 @@ add_library(uqexec_core STATIC
     src/uqdiag.cpp src/uqdiag.h
 )
 target_include_directories(uqexec_core PUBLIC src)
-target_compile_definitions(uqexec_core PUBLIC UQEXEC_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(uqexec_core PUBLIC UQEXEC_VERSION="${PROJECT_VERSION}"
+    UQEXEC_LIBDIR="${CMAKE_INSTALL_FULL_LIBDIR}")
 target_link_libraries(uqexec_core PUBLIC Qt6::Core Qt6::Gui)
 
 qt_add_executable(uqexec
@@ -86,7 +88,6 @@ qt_add_qml_module(uqexec
 )
 target_link_libraries(uqexec PRIVATE uqexec_core Qt6::Quick Qt6::QuickControls2)
 
-include(GNUInstallDirs)
 install(TARGETS uqexec RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES packaging/desktop/io.github.asafelobotomy.uqexec.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
@@ -96,6 +97,29 @@ install(FILES icons/uqexec.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolo
         RENAME io.github.asafelobotomy.uqexec.svg)
 # Inside every sandbox: links an app opens go to your browser through the OpenURI portal.
 install(PROGRAMS packaging/shim/xdg-open DESTINATION ${CMAKE_INSTALL_LIBDIR}/uqexec/bin)
+
+# The tray bridge: Wine draws tray icons as XEmbed icons only, uQ's bar shows StatusNotifierItems.
+# KDE's xembed-sni-proxy (LGPL-2.1-or-later, third_party/xembed-sni-proxy) as uqexec-tray.
+option(UQEXEC_TRAY "Build uqexec-tray, the XEmbed to StatusNotifierItem bridge" ON)
+if(UQEXEC_TRAY)
+    find_package(Qt6 REQUIRED COMPONENTS DBus)
+    find_package(KF6WindowSystem 6.6 REQUIRED)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(TRAY_X11 REQUIRED IMPORTED_TARGET x11 xcb xcb-image xcb-damage xcb-composite
+                      xcb-xfixes xcb-util xcb-shape xtst xcb-xtest xcb-res xcb-ewmh)
+    set(tray third_party/xembed-sni-proxy)
+    set(TRAY_SOURCES ${tray}/main.cpp ${tray}/fdoselectionmanager.cpp ${tray}/snidbus.cpp
+        ${tray}/sniproxy.cpp ${tray}/xtestsender.cpp)
+    qt_add_dbus_adaptor(TRAY_SOURCES ${tray}/org.kde.StatusNotifierItem.xml ${tray}/sniproxy.h SNIProxy)
+    qt_add_dbus_interface(TRAY_SOURCES ${tray}/org.kde.StatusNotifierWatcher.xml statusnotifierwatcher_interface)
+    add_executable(uqexec-tray ${TRAY_SOURCES})
+    target_include_directories(uqexec-tray PRIVATE ${tray} ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
+    # Upstream code: not held to uQexec's -Werror.
+    target_compile_options(uqexec-tray PRIVATE -Wno-error)
+    target_link_libraries(uqexec-tray PRIVATE Qt6::Core Qt6::Gui Qt6::DBus KF6::WindowSystem PkgConfig::TRAY_X11)
+    install(TARGETS uqexec-tray RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}/uqexec)
+    install(FILES ${tray}/LICENSE.LGPL-2.1-or-later.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/uqexec)
+endif()
 # uQ: the Settings page and the problem codes (inert without uQ).
 install(DIRECTORY uq/pages/uqexec DESTINATION ${CMAKE_INSTALL_DATADIR}/uq/settings/pages)
 install(FILES uq/diag/uqexec.toml DESTINATION ${CMAKE_INSTALL_DATADIR}/uq/diag)

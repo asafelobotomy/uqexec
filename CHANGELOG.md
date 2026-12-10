@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5 — 2026-12-10
+
+- **Tray icons of Windows apps show in uQ's bar.** Wine draws tray icons only the old X11 way
+  (XEmbed); uQ's bar shows StatusNotifierItems. uQexec now carries KDE's xembed-sni-proxy
+  (LGPL-2.1-or-later, `third_party/xembed-sni-proxy`) as `/usr/lib/uqexec/uqexec-tray` and starts
+  it when a Windows app runs on X11; one runs per session. Clicks on the icon reach the app. Its
+  helper window waits off screen between clicks, so Hyprland shows no black square in the corner.
+  `UQEXEC_TRAY=0` turns it off; problem code UQEXEC-007 when it can't start.
+- New dependencies: kwindowsystem, libxtst, xcb-util, xcb-util-image, xcb-util-wm.
+
 ## 0.1.4 — 2026-12-10
 
 Found by installing Lovense Connect 1.9.11 (Electron, Inno Setup with a dongle driver package).
