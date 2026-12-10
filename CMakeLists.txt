@@ -24,6 +24,7 @@ add_library(uqexec_core STATIC
     src/sandbox.cpp src/sandbox.h
     src/runner.cpp src/runner.h
     src/session.cpp src/session.h
+    src/gamemode.cpp src/gamemode.h
     src/lnk.cpp src/lnk.h
     src/peinfo.cpp src/peinfo.h
     src/icons.cpp src/icons.h

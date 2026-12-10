@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.11 — 2026-12-10
+
+- A Windows game tells GameMode it is running: when its menu entry is in the Game category and
+  GameMode is installed, uQexec registers the app's sandbox while it runs, so uQ's scheduler
+  (scdr 0.8.0+) gives the game and every Wine process under it game priority and can switch to
+  its gaming scheduler. `UQEXEC_GAMEMODE=0` turns it off.
+- Uses uQ's shared uq-qml and uq-handoff kits (#13).
+
 ## 0.1.10 — 2026-12-10
 
 - oysterAV checks Windows programs at every step (`virus_check`: block, the default; warn; off).

@@ -48,6 +48,8 @@ struct Command {
     // Output goes straight to the log file instead of a pipe uQexec reads (programs; installers
     // keep the pipe so their lines reach the install card).
     bool outputToLog = false;
+    // A game (its menu entry is in the Game category): registered with GameMode while it runs.
+    bool game = false;
 };
 
 /// ["bwrap", ...options..., "--", argv...] for `app` with its permissions.
