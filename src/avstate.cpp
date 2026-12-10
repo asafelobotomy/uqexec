@@ -135,8 +135,10 @@ void avReport(const AvResult &r, const QString &what, AvOutcome outcome)
         return;
     const QString s = avSentence(r, what);
     static const char *const tag[] = {"stopped", "let through (virus_check=warn)", "app flagged"};
-    const char *code = r.verdict == AvResult::Threat ? "UQEXEC-009" : "UQEXEC-010";
-    qWarning("[%s] %s; %s", code, qPrintable(s), tag[int(outcome)]);
+    if (r.verdict == AvResult::Threat)
+        qWarning("[UQEXEC-009] %s; %s", qPrintable(s), tag[int(outcome)]);
+    else
+        qWarning("[UQEXEC-010] %s; %s", qPrintable(s), tag[int(outcome)]);
     if (r.verdict == AvResult::Threat) {
         switch (outcome) {
         case AvOutcome::Stopped:
