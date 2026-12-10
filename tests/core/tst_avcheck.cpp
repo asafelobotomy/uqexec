@@ -134,6 +134,7 @@ private slots:
         setMode(QStringLiteral("block"));
         const AppRecord a = makeApp(QStringLiteral("game"));
         QString e;
+        QThread::msleep(100); // past the slack around the check mark (avstate.cpp)
         // First check: the whole app; then only what changed.
         QVERIFY(avGateApp(a, a.name, &e));
         QVERIFY(loadAvState(a.id).checked > 0);
@@ -141,7 +142,7 @@ private slots:
         QVERIFY(avGateApp(a, a.name, &e));
         QVERIFY(!QFile::exists(path(QStringLiteral("calls.log")))); // nothing changed: nothing asked
         // It downloads something nasty while it runs.
-        QThread::msleep(20);
+        QThread::msleep(100);
         const QString bad = a.prefix() + QStringLiteral("/drive_c/users/me/AppData/update.exe");
         write(bad, "FAKE-VIRUS");
         avAfterRun(a);
@@ -162,7 +163,7 @@ private slots:
         QVERIFY(avGateApp(a, a.name, &e));
         QVERIFY(!loadAvState(a.id).flagged());
         // A broken oysterAV stops a launch with changes in "block", never moving the mark.
-        QThread::msleep(20);
+        QThread::msleep(100);
         write(a.prefix() + QStringLiteral("/drive_c/new.dll"), "x");
         const qint64 before = loadAvState(a.id).checked;
         qputenv("FAKE_BROKEN", "1");

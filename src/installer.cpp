@@ -159,7 +159,7 @@ void Installer::afterInstall()
         collect();
         return;
     }
-    m_scanStart = QDateTime::currentMSecsSinceEpoch();
+    m_scanStart = QDateTime::currentMSecsSinceEpoch() - 50; // coarse file times (avstate.cpp)
     const QStringList files = changedFiles(m_app.dir(), m_bootEnd);
     emit stage(QStringLiteral("check"), files.size() == 1 ? QStringLiteral("oysterAV is checking the file the installer left")
                                                           : QStringLiteral("oysterAV is checking the %1 files the installer left").arg(files.size()));

@@ -21,6 +21,10 @@ namespace {
 // More changed files than this and the app's whole folder is scanned instead (one argument,
 // not thousands).
 constexpr int kMaxFiles = 400;
+// File times come from the kernel's coarse clock, a tick or so behind the one read here: a file
+// changed just as a scan starts may carry an earlier time. Files that close to the mark are
+// asked about again next time.
+constexpr qint64 kSlackMs = 50;
 
 QString stateFile(const QString &id) { return avRoot() + u'/' + id + QStringLiteral(".json"); }
 
@@ -80,7 +84,7 @@ QStringList changedFiles(const QString &dir, qint64 sinceMs)
 AvResult checkApp(const AppRecord &app, bool all)
 {
     AvState st = loadAvState(app.id);
-    const qint64 start = QDateTime::currentMSecsSinceEpoch();
+    const qint64 start = QDateTime::currentMSecsSinceEpoch() - kSlackMs;
     const bool first = st.checked == 0;
     QStringList files = all || first ? QStringList() : changedFiles(app.dir(), st.checked);
     const bool whole = all || first || files.size() > kMaxFiles;
