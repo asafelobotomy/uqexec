@@ -19,6 +19,8 @@ struct Perms {
     bool input = true;     // game controllers (/dev/input, /dev/hidraw*)
     bool portals = true;   // desktop services over D-Bus: portals and notifications only
     bool drives = false;   // removable drives (/run/media)
+    bool camera = false;   // webcams and virtual cameras such as OBS's (/dev/video*, /dev/media*)
+    bool serial = false;   // USB serial ports, e.g. device dongles (/dev/ttyUSB*, /dev/ttyACM*): COM ports
 
     /// The owner's choice (2026-12-06): Documents, Downloads, Pictures, Music and Videos.
     static Perms defaults();

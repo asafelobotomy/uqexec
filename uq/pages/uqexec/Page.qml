@@ -217,6 +217,8 @@ SettingsPage {
             Toggle { key: "input"; label: "Game controllers" }
             Toggle { key: "portals"; label: "Desktop services (links, notifications)" }
             Toggle { key: "drives"; label: "Removable drives" }
+            Toggle { key: "camera"; label: "Cameras" }
+            Toggle { key: "serial"; label: "USB serial devices" }
             Toggle {
                 key: "home"
                 label: "Whole home folder"

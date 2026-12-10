@@ -28,7 +28,8 @@ class TstSandbox : public QObject
         h.glob = [](const QString &pattern) {
             if (pattern.startsWith(QLatin1String("/dev/nvidia")))
                 return QStringList{QStringLiteral("/dev/nvidia0"), QStringLiteral("/dev/nvidiactl"), QStringLiteral("/dev/nvidia-caps")};
-            return QStringList{QStringLiteral("/dev/hidraw0")};
+            QString one = pattern;
+            return QStringList{one.replace(u'*', u'0')}; // /dev/hidraw0, /dev/video0, ...
         };
         return h;
     }
@@ -96,6 +97,21 @@ private slots:
         const int shared = argv.indexOf(QStringLiteral("UQEXEC_SHARED"));
         QVERIFY(shared > 0);
         QVERIFY(argv.at(shared + 1).split(u'\n').contains(a.dir()));
+        // Cameras and serial ports stay out until the app is given them.
+        QVERIFY(!argv.contains(QStringLiteral("/dev/video0")));
+        QVERIFY(!argv.contains(QStringLiteral("/dev/ttyUSB0")));
+    }
+
+    void cameraAndSerial()
+    {
+        AppRecord a = app();
+        a.perms.camera = true;
+        a.perms.serial = true;
+        const QStringList argv = bwrapArgs(a, host(), Command{{QStringLiteral("true")}, {}, {}, {}, {}});
+        for (const char *n : {"/dev/video0", "/dev/media0", "/dev/ttyUSB0", "/dev/ttyACM0"}) {
+            const QString d = QString::fromLatin1(n);
+            QVERIFY2(has(argv, {QStringLiteral("--dev-bind"), d, d}), n);
+        }
     }
 
     void closedDown()

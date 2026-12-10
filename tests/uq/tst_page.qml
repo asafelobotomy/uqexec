@@ -13,7 +13,7 @@ Item {
     property var answers: ({
                 config: { code: 0, output: { runner: "wine", proton: "UMU-Proton", open_installer: "ask",
                                              folders: "documents,download", network: "on", display: "on", sound: "on",
-                                             gpu: "on", input: "off", portals: "on", drives: "off", home: "off" } },
+                                             gpu: "on", input: "off", portals: "on", drives: "off", camera: "off", serial: "off", home: "off" } },
                 apps: { code: 0, output: [{ id: "7-zip", name: "7-Zip", runner: "wine", entries: [{ name: "7-Zip File Manager" }] }] },
                 doctor: { code: 0, output: { wine: true, wineserver: true, "umu-run": false, bwrap: true,
                                              "xdg-dbus-proxy": true, wrestool: true, icotool: true } },

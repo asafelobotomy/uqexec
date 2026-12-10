@@ -20,7 +20,8 @@ const FolderKey kFolders[] = {
     {"videos", "Videos", QStandardPaths::MoviesLocation},
     {"desktop", "Desktop", QStandardPaths::DesktopLocation},
 };
-const char *const kSwitches[] = {"home", "network", "display", "sound", "gpu", "input", "portals", "drives"};
+const char *const kSwitches[] = {"home", "network", "display", "sound", "gpu", "input", "portals", "drives",
+                                 "camera", "serial"};
 } // namespace
 
 QStringList folderKeys()
@@ -80,6 +81,8 @@ bool Perms::flag(const QString &n) const
     if (n == QLatin1String("input")) return input;
     if (n == QLatin1String("portals")) return portals;
     if (n == QLatin1String("drives")) return drives;
+    if (n == QLatin1String("camera")) return camera;
+    if (n == QLatin1String("serial")) return serial;
     return false;
 }
 
@@ -93,6 +96,8 @@ void Perms::setFlag(const QString &n, bool on)
     else if (n == QLatin1String("input")) input = on;
     else if (n == QLatin1String("portals")) portals = on;
     else if (n == QLatin1String("drives")) drives = on;
+    else if (n == QLatin1String("camera")) camera = on;
+    else if (n == QLatin1String("serial")) serial = on;
 }
 
 Perms Perms::fromJson(const QJsonObject &o, const Perms &fallback)

@@ -79,7 +79,9 @@ private slots:
         Perms p = Perms::defaults();
         QCOMPARE(p.folders, (QStringList{QStringLiteral("documents"), QStringLiteral("download"), QStringLiteral("pictures"),
                                          QStringLiteral("music"), QStringLiteral("videos")}));
-        QVERIFY(!p.home && p.network && p.portals && !p.drives);
+        QVERIFY(!p.home && p.network && p.portals && !p.drives && !p.camera && !p.serial);
+        QCOMPARE(p.apply(QStringLiteral("camera=on")), QString());
+        QVERIFY(p.camera);
         QCOMPARE(p.apply(QStringLiteral("network=off")), QString());
         QVERIFY(!p.network);
         QCOMPARE(p.apply(QStringLiteral("folders-=music,videos")), QString());
@@ -92,6 +94,7 @@ private slots:
         const Perms back = Perms::fromJson(p.toJson());
         QCOMPARE(back.folders, p.folders);
         QCOMPARE(back.network, false);
+        QCOMPARE(back.camera, true);
         QCOMPARE(folderLabel(QStringLiteral("download")), QStringLiteral("Downloads"));
     }
 

@@ -89,6 +89,19 @@ QStringList bwrapArgs(const AppRecord &app, const Host &host, const Command &cmd
         for (const QString &n : host.glob(QStringLiteral("/dev/nvidia*")))
             b.bind(QStringLiteral("--dev-bind"), n);
     }
+    if (p.camera) {
+        // Wine's DirectShow capture (qcap) reads V4L2: real webcams and v4l2loopback devices
+        // such as OBS's virtual camera.
+        for (const QString &v : host.glob(QStringLiteral("/dev/video*")))
+            b.bind(QStringLiteral("--dev-bind"), v);
+        for (const QString &m : host.glob(QStringLiteral("/dev/media*")))
+            b.bind(QStringLiteral("--dev-bind"), m);
+    }
+    if (p.serial) {
+        // Wine shows these as COM ports (USB dongles, Arduinos, radios).
+        for (const QString &t : host.glob(QStringLiteral("/dev/ttyUSB*")) + host.glob(QStringLiteral("/dev/ttyACM*")))
+            b.bind(QStringLiteral("--dev-bind"), t);
+    }
     if (p.input) {
         b.bind(QStringLiteral("--dev-bind"), QStringLiteral("/dev/input"));
         for (const QString &h : host.glob(QStringLiteral("/dev/hidraw*")))
