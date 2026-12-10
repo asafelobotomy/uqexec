@@ -23,7 +23,8 @@ QString usage()
         "  uqexec [FILE.exe|FILE.msi]           open the window (and offer to install FILE)\n"
         "  uqexec --app ID                      open the window at one app\n"
         "  uqexec install FILE [--name N] [--id ID] [--runner wine|proton] [--portable] [-- ARGS]\n"
-        "  uqexec run FILE [ARGS]               run a program once, sandboxed, without installing\n"
+        "  uqexec run [--app ID] FILE [ARGS]    run a program once, sandboxed, without installing\n"
+        "                                       (--app: inside an installed app, e.g. a patch or mod)\n"
         "  uqexec launch ID [--entry N] [FILES] start an app (what its menu entry runs)\n"
         "  uqexec list [--json]                 installed Windows apps\n"
         "  uqexec info ID [--json]              one app: runner, entries, permissions\n"
@@ -32,6 +33,8 @@ QString usage()
         "  uqexec entry-add ID PATH [--name N]  add a program of the app to the menu\n"
         "  uqexec entry-remove ID N             take entry N out of the menu\n"
         "  uqexec tool ID winecfg|regedit|taskmgr|explorer|cmd|uninstaller|kill\n"
+        "  uqexec tool --prefix DIR winecfg|regedit|taskmgr|explorer|uninstaller|kill\n"
+        "                                       the same for a Wine prefix uQexec didn't make\n"
         "  uqexec remove ID                     remove the app (its folder goes to the trash)\n"
         "  uqexec inspect FILE [--json]         what a Windows file is (name, installer or not)\n"
         "  uqexec config [KEY [VALUE]] [--json] defaults for new apps\n"
@@ -92,7 +95,7 @@ int launchApp(const QString &id, int entry, const QStringList &files, QTextStrea
     return code < 0 ? 1 : code;
 }
 
-int runOnce(const QString &file, const QStringList &args, QTextStream &err)
+int runOnce(const QString &file, const QStringList &args, QTextStream &err, const QString &inApp)
 {
     const QString path = unixFile(file);
     if (!inspectExe(path).isWindows) {
@@ -100,7 +103,14 @@ int runOnce(const QString &file, const QStringList &args, QTextStream &err)
         return 2;
     }
     AppRecord app;
-    if (!AppRecord::load(QStringLiteral("run-once"), &app)) {
+    if (!inApp.isEmpty()) {
+        // A patch, mod or second program for an app already installed: its prefix, its sandbox.
+        QString le;
+        if (!AppRecord::load(inApp, &app, &le)) {
+            err << "uqexec: " << le << Qt::endl;
+            return 2;
+        }
+    } else if (!AppRecord::load(QStringLiteral("run-once"), &app)) {
         const Config cfg = Config::load();
         app.id = QStringLiteral("run-once");
         app.name = QStringLiteral("Run once");
@@ -114,6 +124,9 @@ int runOnce(const QString &file, const QStringList &args, QTextStream &err)
     const int code = Session::runBlocking(app, cmd, QStringLiteral("run"), &e);
     if (code < 0 && !e.isEmpty())
         err << "uqexec: " << e << Qt::endl;
+    // What it ran may have registered file types (a plug-in, a second program): pick them up.
+    if (!inApp.isEmpty() && !writeDesktopFiles(app, &e))
+        qWarning("uqexec: can't refresh the menu entries of %s: %s", qPrintable(app.id), qPrintable(e));
     return code < 0 ? 1 : code;
 }
 
@@ -161,9 +174,16 @@ int runCli(const QStringList &args, QTextStream &out, QTextStream &err)
         return 0;
     }
     if (cmd == QLatin1String("run")) {
+        QString inApp;
+        if (rest.value(0) == QLatin1String("--app")) {
+            inApp = rest.value(1);
+            rest = rest.mid(2);
+            if (inApp.isEmpty())
+                return fail(QStringLiteral("--app needs an app id"), 2);
+        }
         if (rest.isEmpty())
             return fail(QStringLiteral("run needs a file"), 2);
-        return runOnce(rest.first(), rest.mid(1), err);
+        return runOnce(rest.first(), rest.mid(1), err, inApp);
     }
     if (cmd == QLatin1String("launch")) {
         int entry = 0;
