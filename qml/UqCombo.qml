@@ -1,9 +1,9 @@
+// uq-qml 1.0.0
+// A drop-down whose list marks a choice as uQ does: the current entry solid, the one under the
+// pointer or the keyboard seen through. Needs UqMenuItem.qml beside it.
 import QtQuick
 import QtQuick.Controls
-import Uqexec
 
-// A drop-down whose list marks a choice as uQ does: the current entry solid, the one under the
-// pointer or the keyboard seen through.
 ComboBox {
     id: combo
     delegate: UqMenuItem {

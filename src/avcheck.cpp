@@ -1,5 +1,6 @@
 // Asking oysterAV (avcheck.h): the process, its answer, and the busy waits.
 #include "avcheck.h"
+#include "uqhandoff.h"
 
 #include <QEventLoop>
 #include <QFileInfo>
@@ -12,15 +13,15 @@
 namespace uqexec {
 
 namespace {
-constexpr int kBusy = 3;      // another oysterAV job is running
+constexpr int kBusy = uqhandoff::kOystBusy; // another oysterAV job is running
 // The contract: wait 5 s and ask again, about 60 times (tests shorten the wait).
 int waitMs()
 {
     bool ok = false;
     const int ms = qEnvironmentVariableIntValue("UQEXEC_AV_WAIT_MS", &ok);
-    return ok && ms >= 0 ? ms : 5000;
+    return ok && ms >= 0 ? ms : uqhandoff::kOystBusyDelayMs;
 }
-constexpr int kTries = 60;
+constexpr int kTries = uqhandoff::kOystBusyTries;
 
 QStringList scanArgs(const QStringList &paths)
 {
@@ -38,7 +39,7 @@ AvResult unchecked(const QString &why)
     return r;
 }
 
-AvResult notInstalled() { return unchecked(QStringLiteral("oysterAV isn't installed (oyst-cli not found)")); }
+AvResult notInstalled() { return unchecked(uqhandoff::oystMissing()); }
 AvResult stillBusy() { return unchecked(QStringLiteral("oysterAV stayed busy with another scan for 5 minutes")); }
 } // namespace
 
@@ -52,39 +53,27 @@ QString oystCli()
 
 AvResult parseScan(int exitCode, const QByteArray &out, const QByteArray &err)
 {
-    QJsonObject result;
-    for (const QByteArray &line : out.split('\n')) {
-        const QJsonObject o = QJsonDocument::fromJson(line.trimmed()).object();
-        if (o.value(QLatin1String("event")).toString() == QLatin1String("result"))
-            result = o; // the last one counts
-    }
-    const QString firstErr = QString::fromUtf8(err).trimmed().section(u'\n', 0, 0).trimmed();
-    if (exitCode == 5)
-        return unchecked(QStringLiteral("oysterAV has no ClamAV yet (its required pack is missing)"));
-    if (exitCode == 1) {
-        AvResult r;
-        r.verdict = AvResult::Threat;
-        for (const QJsonValue &v : result.value(QLatin1String("findings")).toArray()) {
-            const QJsonObject f = v.toObject();
-            r.threats.append({f.value(QLatin1String("path")).toString(), f.value(QLatin1String("threat_name")).toString()});
-        }
-        if (r.threats.isEmpty()) // threats without names are still threats
-            r.threats.append({QString(), QStringLiteral("a threat")});
-        return r;
-    }
-    if (exitCode == 0 && !result.isEmpty() && result.value(QLatin1String("clean")).toBool()
-        && result.value(QLatin1String("pack_errors")).toArray().isEmpty()) {
+    // How oysterAV's answer reads is uQ's uq-handoff kit (uqhandoff.cpp), the same in every app.
+    const uqhandoff::ScanAnswer a = uqhandoff::readScan(exitCode, out, err);
+    switch (a.kind) {
+    case uqhandoff::ScanAnswer::Clean: {
         AvResult r;
         r.verdict = AvResult::Clean;
         return r;
     }
-    // Only exit 0 with clean: true is clean. Everything else couldn't check.
-    if (!firstErr.isEmpty())
-        return unchecked(firstErr);
-    const QJsonArray pe = result.value(QLatin1String("pack_errors")).toArray();
-    if (!pe.isEmpty())
-        return unchecked(pe.first().toObject().value(QLatin1String("error")).toString());
-    return unchecked(QStringLiteral("oysterAV stopped without an answer (exit %1)").arg(exitCode));
+    case uqhandoff::ScanAnswer::Threats: {
+        AvResult r;
+        r.verdict = AvResult::Threat;
+        for (const uqhandoff::Finding &f : a.findings)
+            r.threats.append({f.path, f.threat});
+        return r;
+    }
+    case uqhandoff::ScanAnswer::Busy:
+        return stillBusy();
+    case uqhandoff::ScanAnswer::Failed:
+        break;
+    }
+    return unchecked(a.reason);
 }
 
 AvScan::AvScan(QObject *parent) : QObject(parent)

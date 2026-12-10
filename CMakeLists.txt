@@ -32,7 +32,7 @@ add_library(uqexec_core STATIC
     src/localcert.cpp src/localcert.h
     src/certrecipe.cpp src/certrecipe.h
     src/certstore.cpp src/certstore.h
-    src/avcheck.cpp src/avstate.cpp src/avcheck.h
+    src/avcheck.cpp src/avstate.cpp src/avcheck.h src/uqhandoff.cpp src/uqhandoff.h
     src/notify.cpp src/notify.h
     src/discover.cpp src/discover.h
     src/installer.cpp src/installer.h
