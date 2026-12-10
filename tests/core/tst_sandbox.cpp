@@ -3,6 +3,7 @@
 #include "runner.h"
 #include "localcert.h"
 #include "avcheck.h"
+#include "gamemode.h"
 #include "sandbox.h"
 
 #include <QTemporaryDir>
@@ -57,6 +58,19 @@ private slots:
     {
         QVERIFY(m_dir.isValid());
         qputenv("UQEXEC_DATA_HOME", m_dir.path().toUtf8());
+    }
+
+    void gameModeCall()
+    {
+        const QStringList a = gameModeArgs(QStringLiteral("RegisterGame"), 4242);
+        QCOMPARE(a.mid(0, 2), (QStringList{QStringLiteral("--user"), QStringLiteral("call")}));
+        QCOMPARE(a.at(2), QStringLiteral("com.feralinteractive.GameMode"));
+        QCOMPARE(a.mid(5), (QStringList{QStringLiteral("RegisterGame"), QStringLiteral("i"), QStringLiteral("4242")}));
+        // Off by switch, whatever is installed; a pid of 0 is never sent.
+        qputenv("UQEXEC_GAMEMODE", "0");
+        QVERIFY(!registerGame(4242));
+        qunsetenv("UQEXEC_GAMEMODE");
+        QVERIFY(!registerGame(0));
     }
 
     void defaults()

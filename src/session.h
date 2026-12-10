@@ -53,6 +53,7 @@ private:
     QByteArray m_partial;
     AppRecord m_app;
     bool m_cancelled = false;
+    qint64 m_gamePid = 0; // registered with GameMode
 };
 
 } // namespace uqexec

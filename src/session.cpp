@@ -1,4 +1,6 @@
 #include "session.h"
+
+#include "gamemode.h"
 #include "runner.h"
 
 #include <QCoreApplication>
@@ -135,6 +137,7 @@ bool Session::start(const AppRecord &app, const Command &cmd, const QString &log
         stopProxy();
         return false;
     }
+    m_gamePid = cmd.game && registerGame(m_proc.processId()) ? m_proc.processId() : 0;
     return true;
 }
 
@@ -189,6 +192,8 @@ void Session::done(int code, QProcess::ExitStatus status)
         emit output(QString::fromUtf8(std::exchange(m_partial, {})).trimmed());
     m_log.close();
     stopProxy();
+    if (m_gamePid > 0)
+        unregisterGame(std::exchange(m_gamePid, 0));
     QString error;
     if (m_cancelled)
         error = QStringLiteral("cancelled");

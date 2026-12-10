@@ -101,6 +101,7 @@ int launchApp(const QString &id, int entry, const QStringList &files, QTextStrea
         qWarning("[UQEXEC-008] %s: can't make its local HTTPS certificate: %s", qPrintable(id), qPrintable(ce));
     Command cmd = programCommand(app, exe, args, en.workDir.isEmpty() ? QString() : windowsToUnix(app.prefix(), en.workDir));
     cmd.readWrite.append(shared);
+    cmd.game = en.category == QLatin1String("Game");
     const int code = Session::runBlocking(app, cmd, QStringLiteral("run"), &e);
     if (code < 0 && !e.isEmpty())
         err << "uqexec: " << e << Qt::endl;
