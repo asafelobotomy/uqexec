@@ -103,10 +103,11 @@ void Installer::takeRegisteredName()
 {
     if (!m_opt.name.isEmpty())
         return;
-    QString name;
+    QStringList added;
     for (const QString &n : uninstallNames(m_app.prefix()))
-        if (!m_namesBefore.contains(n) && name.isEmpty())
-            name = productName(n);
+        if (!m_namesBefore.contains(n))
+            added.append(n);
+    const QString name = pickProductName(added, m_app.name);
     if (name.isEmpty() || name == m_app.name)
         return;
     const QString id = m_opt.id.isEmpty() ? AppRecord::freeId(name) : m_app.id;

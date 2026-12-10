@@ -24,13 +24,20 @@ QJsonObject Entry::toJson() const
     return o;
 }
 
+// Up to the first NUL: records written before 0.1.4 could hold a shortcut's closing NUL.
+static QString upToNul(const QString &s)
+{
+    const qsizetype n = s.indexOf(QChar(u'\0'));
+    return n < 0 ? s : s.left(n);
+}
+
 Entry Entry::fromJson(const QJsonObject &o)
 {
     Entry e;
     e.name = o.value(QLatin1String("name")).toString();
-    e.exe = o.value(QLatin1String("exe")).toString();
-    e.args = o.value(QLatin1String("args")).toString();
-    e.workDir = o.value(QLatin1String("workdir")).toString();
+    e.exe = upToNul(o.value(QLatin1String("exe")).toString());
+    e.args = upToNul(o.value(QLatin1String("args")).toString());
+    e.workDir = upToNul(o.value(QLatin1String("workdir")).toString());
     e.icon = o.value(QLatin1String("icon")).toString();
     e.category = o.value(QLatin1String("category")).toString();
     return e;

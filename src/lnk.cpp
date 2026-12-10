@@ -98,6 +98,10 @@ Shortcut parseShortcut(const QByteArray &data)
             v = QString::fromLatin1(data.mid(at, n));
             at += n;
         }
+        // Some writers count the closing NUL (Lovense Connect's: args "\0"); a NUL in a path or
+        // argument breaks the launch ("Broken filename").
+        if (const qsizetype nul = v.indexOf(QChar(u'\0')); nul >= 0)
+            v.truncate(nul);
         return v;
     };
     s.description = next(HasName);

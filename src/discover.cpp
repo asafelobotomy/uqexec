@@ -183,4 +183,27 @@ QString productName(const QString &displayName)
     return n.isEmpty() ? displayName.simplified() : n;
 }
 
+QString pickProductName(const QStringList &newNames, const QString &hint)
+{
+    static const QRegularExpression extra(
+        QStringLiteral("driver|redistributable|runtime|visual c\\+\\+|vc_?redist|directx|\\.net |"
+                       "webview2|framework|service pack|hotfix|update for"),
+        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression word(QStringLiteral("[^a-z0-9]+"));
+    const QStringList hintWords = hint.toLower().split(word, Qt::SkipEmptyParts);
+    QString first;
+    for (const QString &n : newNames) {
+        if (extra.match(n).hasMatch())
+            continue;
+        const QString name = productName(n);
+        for (const QString &w : name.toLower().split(word, Qt::SkipEmptyParts)) {
+            if (w.size() > 2 && hintWords.contains(w))
+                return name;
+        }
+        if (first.isEmpty())
+            first = name;
+    }
+    return first;
+}
+
 } // namespace uqexec

@@ -32,4 +32,10 @@ QStringList uninstallNames(const QString &prefix);
 /// A product name without its version and edition: "7-Zip 24.09 (x64 edition)" -> "7-Zip".
 QString productName(const QString &displayName);
 
+/// Which of the names an installer added to the Uninstall list is the app itself, as a product
+/// name: not a driver, runtime or redistributable it brought along ("Windows Driver Package -
+/// Nordic Semiconductor ASA Ports"), and, among the rest, one that shares a word with `hint`
+/// (the installer's file name, "Lovense Connect"). "" when there is none.
+QString pickProductName(const QStringList &newNames, const QString &hint);
+
 } // namespace uqexec
