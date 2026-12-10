@@ -41,3 +41,7 @@ files = ["qml/UqMenuItem.qml", "qml/UqCombo.qml", "qml/IconButton.qml", "qml/Pil
 [uq-handoff]
 version = "1.0.0"
 files = ["src/uqhandoff.h", "src/uqhandoff.cpp"]
+
+[uq-aur]
+version = "1.0.0"
+files = ["scripts/aur-files.sh"]
