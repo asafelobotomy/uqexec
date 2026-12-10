@@ -1,11 +1,14 @@
+// uq-qml 1.0.0
+// A round, flat button with one of the app's icons, tinted to `tint`, and a tooltip. Icons are
+// `<iconDir><iconName>.svg`; iconDir defaults to the module's icons/ folder beside qml/.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.impl as Impl
 
-// A round, flat button with one of uQexec's icons, tinted to `tint`, and a tooltip.
 AbstractButton {
     id: btn
     property string iconName
+    property string iconDir: Qt.resolvedUrl("../icons/")
     property string tip
     property color tint: Theme.text
     property real size: 40
@@ -17,7 +20,7 @@ AbstractButton {
     hoverEnabled: true
     Accessible.name: tip
     display: AbstractButton.IconOnly
-    icon.source: iconName ? "qrc:/qt/qml/Uqexec/icons/" + iconName + ".svg" : ""
+    icon.source: iconName ? iconDir + iconName + ".svg" : ""
     icon.width: Math.round(size * 0.55)
     icon.height: Math.round(size * 0.55)
     icon.color: btn.active ? Theme.accent : btn.tint

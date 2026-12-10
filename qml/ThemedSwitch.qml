@@ -1,8 +1,8 @@
+// uq-qml 1.0.0
+// A switch in the theme's colours: the accent when on.
 import QtQuick
 import QtQuick.Controls
-import Uqexec
 
-// A switch in the theme's colours: the accent when on.
 Switch {
     id: sw
     font.family: Theme.fontUi

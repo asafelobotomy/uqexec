@@ -33,3 +33,15 @@ files = ["src/uqwheel.h", "src/uqwheel_quick.cpp"]
 [uq-copy]
 version = "1.0.0"
 files = ["qml/UqCopy.qml", "qml/UqErrorLine.qml"]
+
+[uq-qml]
+version = "1.0.0"
+files = ["qml/UqMenuItem.qml", "qml/UqCombo.qml", "qml/IconButton.qml", "qml/PillButton.qml", "qml/ThemedSwitch.qml", "qml/Toast.qml"]
+
+[uq-handoff]
+version = "1.0.0"
+files = ["src/uqhandoff.h", "src/uqhandoff.cpp"]
+
+[uq-aur]
+version = "1.0.0"
+files = ["scripts/aur-files.sh"]
