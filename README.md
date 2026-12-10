@@ -19,7 +19,7 @@ They start, show in the dock and close like any other app. Built on Wine, with P
 - **A sandbox per app**: each app has its own Windows folder (prefix) and its own home folder.
   It sees Documents, Downloads, Pictures, Music and Videos and nothing else of your home, unless
   you add a folder or switch on the whole home folder. Network, sound, graphics acceleration,
-  game controllers, removable drives and desktop services (open a link, show a notification)
+  game controllers, removable drives, cameras, USB serial devices and desktop services (open a link, show a notification)
   are switches on the app's page.
 - **Wine or Proton, per app**: new apps run on Arch's Wine; games can switch to Proton (through
   umu-launcher), with UMU-Proton, GE-Proton or a pinned version.

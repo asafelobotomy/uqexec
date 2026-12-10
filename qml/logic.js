@@ -10,6 +10,8 @@ var SWITCHES = [
     { key: "input", label: "Game controllers", hint: "Gamepads and joysticks." },
     { key: "portals", label: "Desktop services", hint: "Open links in your browser, notifications." },
     { key: "drives", label: "Removable drives", hint: "USB sticks and discs under /run/media." },
+    { key: "camera", label: "Cameras", hint: "Webcams, and virtual cameras such as OBS's." },
+    { key: "serial", label: "USB serial devices", hint: "Dongles and boards that show up as COM ports." },
     { key: "home", label: "Your whole home folder", hint: "Everything in your home, dotfiles included. Rarely needed." }
 ];
 

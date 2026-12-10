@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.6 — 2026-12-10
+
+- **Cameras switch** (off by default). On, the app sees /dev/video* and /dev/media*: webcams and
+  virtual cameras such as OBS's (v4l2loopback), which Wine offers to Windows apps through
+  DirectShow.
+- **USB serial devices switch** (off by default). On, the app sees /dev/ttyUSB* and /dev/ttyACM*,
+  which Wine lists as COM ports: dongles, boards and radios. Your user still needs access to them
+  (on Arch, the `uucp` group).
+- Both switches are in the app's settings in the window and on uQ Settings' uQexec page, and in
+  `uqexec perms <app> camera=on`.
+
 ## 0.1.5 — 2026-12-10
 
 - **Tray icons of Windows apps show in uQ's bar.** Wine draws tray icons only the old X11 way

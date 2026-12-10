@@ -7,9 +7,10 @@ var RUNNERS = ["wine", "proton"];
 var RUNNER_LABELS = ["Wine (best for apps)", "Proton (best for games)"];
 var FOLDERS = ["documents", "download", "pictures", "music", "videos", "desktop"];
 var FOLDER_LABELS = ["Documents", "Downloads", "Pictures", "Music", "Videos", "Desktop"];
-var SWITCHES = ["network", "sound", "gpu", "input", "portals", "drives", "home"];
+var SWITCHES = ["network", "sound", "gpu", "input", "portals", "drives", "camera", "serial", "home"];
 var SWITCH_LABELS = ["Internet and local network", "Sound", "Graphics acceleration", "Game controllers",
-                     "Desktop services (links, notifications)", "Removable drives", "Whole home folder"];
+                     "Desktop services (links, notifications)", "Removable drives", "Cameras",
+                     "USB serial devices", "Whole home folder"];
 
 /// `uqexec config --json` -> {ok, values}, or {ok:false, error}.
 function parseConfig(result) {

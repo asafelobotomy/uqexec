@@ -10,7 +10,7 @@ const CHOICES = [{ key: "documents", label: "Documents" }, { key: "download", la
 
 test("every switch has a key, label and hint", () => {
   const keys = L.SWITCHES.map((s) => s.key);
-  assert.deepEqual(keys, ["network", "display", "sound", "gpu", "input", "portals", "drives", "home"]);
+  assert.deepEqual(keys, ["network", "display", "sound", "gpu", "input", "portals", "drives", "camera", "serial", "home"]);
   for (const s of L.SWITCHES)
     assert.ok(s.label && s.hint, s.key);
 });

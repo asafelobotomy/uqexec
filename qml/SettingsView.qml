@@ -15,7 +15,8 @@ ScrollView {
         folders: App.config.folderList || [],
         home: App.config.home === "on", network: App.config.network === "on", display: App.config.display === "on",
         sound: App.config.sound === "on", gpu: App.config.gpu === "on", input: App.config.input === "on",
-        portals: App.config.portals === "on", drives: App.config.drives === "on"
+        portals: App.config.portals === "on", drives: App.config.drives === "on",
+        camera: App.config.camera === "on", serial: App.config.serial === "on"
     })
 
     ColumnLayout {
