@@ -1,6 +1,7 @@
 // Menu entries, finding what an installer added, and removing an app.
 #include "desktop.h"
 #include "discover.h"
+#include "foreign.h"
 #include "icons.h"
 #include "installer.h"
 #include "paths.h"
@@ -148,6 +149,57 @@ private slots:
         QCOMPARE(s.at(0).first, 32);
         QCOMPARE(s.at(0).second, QStringLiteral("a_2_32x32x32.png"));
         QCOMPARE(s.at(1).first, 48);
+    }
+
+    void entryFromShortcut()
+    {
+        AppRecord a;
+        a.id = QStringLiteral("lnkapp");
+        a.name = QStringLiteral("Seven");
+        QVERIFY(a.save());
+        const QString c = a.prefix() + QStringLiteral("/drive_c");
+        write(c + QStringLiteral("/Program Files/7-Zip/7zFM.exe"), QByteArray(2000, 'x'));
+        QFile lnk(QFINDTESTDATA("fixtures/7zfm.lnk"));
+        QVERIFY(lnk.open(QIODevice::ReadOnly));
+        const QString at = c + QStringLiteral("/users/Public/Desktop/Seven FM.lnk");
+        write(at, lnk.readAll());
+        QString e;
+        QCOMPARE(addEntry(a, at, QString(), &e), 0);
+        QCOMPARE(a.entries.first().name, QStringLiteral("Seven FM"));
+        QCOMPARE(a.entries.first().exe, QStringLiteral("C:\\Program Files\\7-Zip\\7zFM.exe"));
+        write(c + QStringLiteral("/bad.lnk"), "nope");
+        QCOMPARE(addEntry(a, c + QStringLiteral("/bad.lnk"), QString(), &e), -1);
+        QVERIFY(e.contains(QLatin1String("doesn't point at a program")));
+        QVERIFY(removeApp(a));
+    }
+
+    void foreignPrefixes()
+    {
+        const QString wine = m_dir.filePath(QStringLiteral("home/.wine"));
+        QVERIFY(!foreignPrefixProblem(wine).isEmpty()); // not there yet
+        write(wine + QStringLiteral("/system.reg"), "WINE REGISTRY Version 2");
+        QDir().mkpath(wine + QStringLiteral("/drive_c"));
+        QCOMPARE(foreignPrefixProblem(wine), QString());
+        const QString proton = m_dir.filePath(QStringLiteral("steamapps/compatdata/42"));
+        write(proton + QStringLiteral("/version"), "11.0");
+        write(proton + QStringLiteral("/pfx/system.reg"), "x");
+        QDir().mkpath(proton + QStringLiteral("/pfx/drive_c"));
+        QVERIFY(foreignPrefixProblem(proton + QStringLiteral("/pfx")).contains(QLatin1String("Proton")));
+        const QString bottle = m_dir.filePath(QStringLiteral("bottles/Games"));
+        write(bottle + QStringLiteral("/system.reg"), "x");
+        write(bottle + QStringLiteral("/bottle.yml"), "Runner: soda");
+        QDir().mkpath(bottle + QStringLiteral("/drive_c"));
+        QVERIFY(foreignPrefixProblem(bottle).contains(QLatin1String("Bottles")));
+        const QString own = prefixDir(QStringLiteral("mine"));
+        write(own + QStringLiteral("/system.reg"), "x");
+        QDir().mkpath(own + QStringLiteral("/drive_c"));
+        QVERIFY(foreignPrefixProblem(own).contains(QLatin1String("uQexec app")));
+        QCOMPARE(foreignToolArgv(QStringLiteral("kill")), (QStringList{QStringLiteral("wineserver"), QStringLiteral("-k")}));
+        QVERIFY(foreignToolArgv(QStringLiteral("cmd")).isEmpty()); // no terminal to show it in
+        QCOMPARE(foreignToolArgv(QStringLiteral("winecfg")).last(), QStringLiteral("winecfg"));
+        QString e;
+        QCOMPARE(runForeignTool(bottle, QStringLiteral("winecfg"), &e), -1);
+        QVERIFY(e.contains(QLatin1String("Bottles")));
     }
 
     void removing()

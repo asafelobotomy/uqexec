@@ -1,6 +1,7 @@
 #include "clijson.h"
 #include "config.h"
 #include "desktop.h"
+#include "foreign.h"
 #include "installer.h"
 #include "localcert.h"
 #include "paths.h"
@@ -145,6 +146,12 @@ int runInfoCli(const QString &cmd, const QStringList &rest, bool json, QTextStre
         if (!app.save(&e) || !writeDesktopFiles(app, &e))
             return fail(e);
         return 0;
+    }
+    if (cmd == QLatin1String("tool") && rest.value(0) == QLatin1String("--prefix")) {
+        if (rest.size() < 3)
+            return fail(QStringLiteral("tool --prefix needs a folder and a tool"), 2);
+        const int code = runForeignTool(rest.at(1), rest.at(2), &e);
+        return code < 0 ? fail(e, 2) : code;
     }
     if (cmd == QLatin1String("tool")) {
         if (!loadApp(rest, &app, err))

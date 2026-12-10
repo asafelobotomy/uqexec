@@ -62,7 +62,7 @@ private:
 };
 
 /// Adds a program already in the app's prefix (or a Unix path) as another menu entry, with its
-/// icon. Returns the new entry's index, or -1 with `error` set.
+/// icon; a shortcut (.lnk) adds its target. Returns the new entry's index, or -1 with `error` set.
 int addEntry(AppRecord &app, const QString &exe, const QString &name, QString *error = nullptr);
 /// Removes the menu entries, icons and the app's folder (moved to the trash, prefix included).
 bool removeApp(const AppRecord &app, QString *error = nullptr);

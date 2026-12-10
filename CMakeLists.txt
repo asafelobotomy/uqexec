@@ -34,6 +34,7 @@ add_library(uqexec_core STATIC
     src/installer.cpp src/installer.h
     src/cli.cpp src/cli.h
     src/clijson.cpp src/clijson.h
+    src/foreign.cpp src/foreign.h
     src/theme.h src/uqtheme.cpp src/uqtheme.h
     src/uqdiag.cpp src/uqdiag.h
 )

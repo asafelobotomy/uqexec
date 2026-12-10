@@ -25,6 +25,12 @@ They start, show in the dock and close like any other app. Built on Wine, with P
   umu-launcher), with UMU-Proton, GE-Proton or a pinned version.
 - **Windows tools** for each app: Wine settings, the registry editor, the task manager, the
   file explorer, a command prompt, the app's own uninstaller, and Stop everything.
+- **In uQportal's right-click menu** (uQportal 0.18.0): a `.exe` or `.msi` offers Install as an
+  app, Run once in a sandbox and Run in an installed app (patches, mods); a program or shortcut
+  inside an app's C: drive can be added to the app menu; an app's folder, prefix or C: drive
+  (or empty space anywhere in it) has Open in uQexec, Open its C: drive and the Windows tools.
+  Other Wine prefixes (~/.wine) get their C: drive and the Windows tools; Proton's and Bottles'
+  get only their C: drive.
 - **Remove** takes away the app's menu entries and icons and moves its folder to the trash.
 - **uQ Settings › Windows apps**: the installed apps, and the defaults new apps get.
 
@@ -36,11 +42,14 @@ They start, show in the dock and close like any other app. Built on Wine, with P
 uqexec [FILE.exe|FILE.msi]         open the window (and offer to install FILE)
 uqexec install FILE [--name N] [--runner wine|proton] [--portable]
 uqexec run FILE [ARGS]             run a program once, sandboxed, without installing it
+uqexec run --app ID FILE [ARGS]    run it inside an installed app (a patch, a mod, a second program)
 uqexec launch ID [--entry N] [FILES]
 uqexec list | info ID | remove ID
 uqexec perms ID [network=off ...] [folders+=PATH] [folders-=KEY]
 uqexec set ID name|runner|proton|display VALUE
 uqexec tool ID winecfg|regedit|taskmgr|explorer|cmd|uninstaller|kill
+uqexec tool --prefix DIR winecfg|regedit|taskmgr|explorer|uninstaller|kill
+                                   the same for a Wine prefix uQexec didn't make (not Proton's or Bottles')
 uqexec config [KEY [VALUE]] | doctor | inspect FILE      (--json on reads)
 ```
 

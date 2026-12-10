@@ -4,6 +4,7 @@
 #include "desktop.h"
 #include "discover.h"
 #include "icons.h"
+#include "lnk.h"
 #include "paths.h"
 #include "peinfo.h"
 #include "runner.h"
@@ -201,8 +202,22 @@ bool Installer::installBlocking(const QString &file, const InstallOptions &opt, 
     return ok;
 }
 
-int addEntry(AppRecord &app, const QString &exe, const QString &name, QString *error)
+int addEntry(AppRecord &app, const QString &exeOrLnk, const QString &wanted, QString *error)
 {
+    // A shortcut (.lnk) adds what it points at, with its arguments and folder, named after it.
+    QString exe = exeOrLnk, name = wanted, args, workDir;
+    if (exeOrLnk.endsWith(QLatin1String(".lnk"), Qt::CaseInsensitive)) {
+        const Shortcut sc = readShortcut(windowsToUnix(app.prefix(), exeOrLnk));
+        if (!sc.ok) {
+            if (error) *error = QStringLiteral("%1 doesn't point at a program").arg(exeOrLnk);
+            return -1;
+        }
+        exe = sc.target;
+        args = sc.args;
+        workDir = sc.workDir;
+        if (name.isEmpty())
+            name = QFileInfo(exeOrLnk).completeBaseName();
+    }
     const QString path = windowsToUnix(app.prefix(), exe);
     if (path.isEmpty() || !QFileInfo(path).isFile()) {
         if (error) *error = QStringLiteral("no program at %1").arg(exe);
@@ -212,6 +227,8 @@ int addEntry(AppRecord &app, const QString &exe, const QString &name, QString *e
     const ExeInfo info = inspectExe(path);
     e.name = !name.isEmpty() ? name : !info.description.isEmpty() ? info.description : QFileInfo(path).completeBaseName();
     e.exe = isInside(path, app.prefix()) ? unixToWindows(app.prefix(), path) : path;
+    e.args = args;
+    e.workDir = workDir;
     e.category = guessCategory(e.name);
     e.icon = QStringLiteral("uqexec-%1-%2").arg(app.id).arg(app.entries.size());
     if (!installIcon(path, 0, e.icon))

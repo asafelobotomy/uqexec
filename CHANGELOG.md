@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.7 — 2026-12-10
+## 0.1.8 — 2026-12-10
 
 - **Lovense Connect starts.** It makes a certificate for its local HTTPS server
   (`https://127-0-0-1.lovense.club:30010`) with Windows PowerShell, which Wine doesn't have, and
@@ -15,6 +15,21 @@
   accept Connect's local HTTPS. Off until you ask.
 - Problem code UQEXEC-008 when the certificate can't be made.
 - New dependencies: openssl, p11-kit, polkit (all usually installed).
+
+## 0.1.7 — 2026-12-10
+
+For uQportal's right-click menu (uQportal 0.18.0), which offers these on Windows programs and
+Wine prefixes.
+
+- **Run a program inside an installed app**: `uqexec run --app ID FILE`. A patch, a mod
+  installer or a second program runs in that app's prefix and sandbox, and file types it
+  registers reach "Open with".
+- **A shortcut (.lnk) can be a menu entry**: `uqexec entry-add ID FILE.lnk` adds the program it
+  points at, with its arguments and folder, named after the shortcut.
+- **Wine tools for prefixes uQexec didn't make**: `uqexec tool --prefix DIR winecfg|regedit|
+  taskmgr|explorer|uninstaller|kill` (for ~/.wine and the like). They run with Arch's Wine
+  outside a sandbox, as that prefix ran before. Proton's prefixes (compatdata) and Bottles'
+  bottles are refused, because a Wine of another version would update them.
 
 ## 0.1.6 — 2026-12-10
 
