@@ -43,7 +43,8 @@ class TstLocalCert : public QObject
         const QString cert = a.prefix() + QStringLiteral("/drive_c/users/me/AppData/Local/Lovense/Connect/resources/app/dist/cert");
         QDir().mkpath(cert);
         QFile f(cert + QStringLiteral("/machine-certificate.js"));
-        f.open(QIODevice::WriteOnly);
+        if (!f.open(QIODevice::WriteOnly))
+            qFatal("can't write the fake Lovense prefix");
         return a;
     }
 
@@ -100,7 +101,8 @@ private slots:
         // The thumbprints the app compares: SHA-1 of each file as it is (DER).
         auto sha1 = [](const QString &path) {
             QFile f(path);
-            f.open(QIODevice::ReadOnly);
+            if (!f.open(QIODevice::ReadOnly))
+                return QString();
             return QString::fromLatin1(QCryptographicHash::hash(f.readAll(), QCryptographicHash::Sha1).toHex()).toUpper();
         };
         QCOMPARE(m.value(QLatin1String("thumbprint")).toString(), sha1(target + QStringLiteral("/root-ca.cer")));
