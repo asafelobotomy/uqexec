@@ -32,6 +32,8 @@ add_library(uqexec_core STATIC
     src/localcert.cpp src/localcert.h
     src/certrecipe.cpp src/certrecipe.h
     src/certstore.cpp src/certstore.h
+    src/avcheck.cpp src/avstate.cpp src/avcheck.h
+    src/notify.cpp src/notify.h
     src/discover.cpp src/discover.h
     src/installer.cpp src/installer.h
     src/cli.cpp src/cli.h
@@ -133,7 +135,7 @@ install(DIRECTORY certs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/uqexec/certs FILES
 if(UQEXEC_TESTS)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    foreach(t core sandbox files filetypes localcert certstore)
+    foreach(t core sandbox files filetypes localcert certstore avcheck)
         add_executable(tst_${t} tests/core/tst_${t}.cpp)
         target_link_libraries(tst_${t} PRIVATE uqexec_core Qt6::Test)
         add_test(NAME ${t} COMMAND tst_${t})

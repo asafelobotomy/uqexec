@@ -58,3 +58,17 @@ severity = "warn"
 title = "A Windows app's local HTTPS certificate couldn't be made"
 means = "Some Windows apps (Lovense Connect) make a certificate for their local HTTPS server with Windows-only tools. uQexec makes it for them with openssl before they start; this time it failed, so the app may close with a certificate error."
 fix = "Check openssl is installed (it is part of Arch's base) and that ~/.local/share/uqexec/certs can be written. The message after the code says what openssl answered."
+
+[[code]]
+id = "UQEXEC-009"
+severity = "error"
+title = "oysterAV found a threat in a Windows program"
+means = "uQexec has oysterAV look at every installer and program before Wine runs it, at what an install leaves, and at the files an app adds or changes. oysterAV flagged one. With Virus check on Block (the default) the step was stopped: the installer didn't run, nothing reached the menu, or the app won't start and gets no new permission or certificate until it checks clean."
+fix = "The message names the threat and the file. Quarantine the file in oysterAV (Quarantine tab, or `oyst-cli quarantine add PATH --confirm`), then use Check again on the app's page in uQexec (`uqexec check ID --all`), or remove the app."
+
+[[code]]
+id = "UQEXEC-010"
+severity = "warn"
+title = "oysterAV couldn't check a Windows program"
+means = "uQexec asked oysterAV to look at a Windows program or at files an app changed, and it gave no clean answer: it isn't installed, ClamAV is missing, its database is out of date, or it stayed busy for five minutes. With Virus check on Block (the default) the step was stopped, because nothing unchecked gets in."
+fix = "The message after the code says what oysterAV answered. Install oysterAV (AUR: oysterav) and finish its first-run setup, or run `oyst-cli scan PATH --ndjson` to see the error. To let unchecked programs through, set Virus check to Warn in uQexec's settings (`uqexec config virus_check warn`)."

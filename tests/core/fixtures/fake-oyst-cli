@@ -1,0 +1,15 @@
+#!/bin/sh
+# A stand-in for oysterAV's `oyst-cli scan PATH... --ndjson` (tests/core/tst_avcheck.cpp).
+# Flags any file holding FAKE-VIRUS; a file named in $FAKE_BUSY makes it answer "busy" once.
+if [ -n "$FAKE_BUSY" ] && [ -e "$FAKE_BUSY" ]; then rm -f "$FAKE_BUSY"; exit 3; fi
+if [ -n "$FAKE_BROKEN" ]; then echo "ClamAV database is out of date" >&2; exit 2; fi
+echo "$@" >> "$FAKE_LOG"
+hits=$(for a in "$@"; do
+  case "$a" in scan|--ndjson) continue;; esac
+  find "$a" -type f -exec grep -l FAKE-VIRUS {} + 2>/dev/null
+done | while IFS= read -r f; do printf '{"path":"%s","threat_name":"Fake.Test"},' "$f"; done)
+echo '{"event":"progress","pct":50}'
+if [ -n "$hits" ]; then
+  echo "{\"event\":\"result\",\"clean\":false,\"findings\":[${hits%,}],\"pack_errors\":[]}"; exit 1
+fi
+echo '{"event":"result","clean":true,"findings":[],"pack_errors":[]}'

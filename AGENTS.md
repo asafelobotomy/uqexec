@@ -10,6 +10,7 @@
 | `third_party/xembed-sni-proxy` | KDE's XEmbed to StatusNotifierItem proxy, built as `uqexec-tray` (vendored, LGPL; changes marked "uQexec:") |
 | `src/localcert, certrecipe` | local HTTPS certificates apps make with Windows-only tools, from recipes in `certs/*.json` (Lovense Connect): openssl, name-constrained root kept out of sandboxes |
 | `src/certstore` | roots an app added to its prefix's Root store (user.reg/system.reg blobs), told apart from Linux's and Wine's own; `uqexec certs`/`trust` via pkexec trust anchor |
+| `src/avcheck, avstate, notify` | oysterAV checks (`oyst-cli scan --ndjson`, gui-contract "Apps that save files"): installer, run, launch, trust and permission gates, per-app verdicts in `av/` kept out of sandboxes; tests use `tests/core/fixtures/fake-oyst-cli` |
 | `src/foreign` | Wine tools for prefixes uQexec didn't make (`tool --prefix`): unsandboxed, Arch's Wine; Proton and Bottles prefixes refused |
 | `src/installer` | prefix, installer, menu entries; a failed install goes to the trash |
 | `src/cli, clijson` | the CLI; the uQ page uses only `--json` reads and `config`/`remove` |

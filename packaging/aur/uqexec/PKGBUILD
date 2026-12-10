@@ -15,7 +15,9 @@ depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'glibc' 'gcc-libs' 'hicolor-icon
          # uqexec-tray, the tray bridge (KDE's xembed-sni-proxy, vendored)
          'kwindowsystem' 'libx11' 'libxcb' 'libxtst' 'xcb-util' 'xcb-util-image' 'xcb-util-wm'
          # local HTTPS certificates some apps need (Lovense Connect), and trusting them
-         'openssl' 'p11-kit' 'polkit')
+         'openssl' 'p11-kit' 'polkit'
+         # virus checks of every installer, program and new file (virus_check, default block)
+         'oysterav')
 makedepends=('cmake' 'ninja' 'qt6-tools')
 optdepends=('umu-launcher: run apps and games on Proton (multilib)'
             'qt6-wayland: run the window natively on Wayland'

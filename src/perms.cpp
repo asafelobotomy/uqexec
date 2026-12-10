@@ -185,4 +185,15 @@ QString Perms::apply(const QString &assignment)
     return QString();
 }
 
+bool Perms::grantsMoreThan(const Perms &before) const
+{
+    for (const QString &n : switchNames())
+        if (flag(n) && !before.flag(n))
+            return true;
+    for (const QString &f : folders)
+        if (!before.folders.contains(f))
+            return true;
+    return false;
+}
+
 } // namespace uqexec

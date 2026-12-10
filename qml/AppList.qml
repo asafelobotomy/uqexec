@@ -90,7 +90,7 @@ Rectangle {
                         }
                         Label {
                             text: Logic.appLine(row.modelData)
-                            color: row.selected ? Theme.selectText : Theme.textMuted
+                            color: row.selected ? Theme.selectText : (Logic.avFlagged(row.modelData) ? Theme.error : Theme.textMuted)
                             font.pointSize: Theme.smallSize
                             elide: Text.ElideRight
                             Layout.fillWidth: true

@@ -27,7 +27,16 @@ Installer::Installer(QObject *parent) : QObject(parent)
         else if (m_step == 2)
             installerDone(code, e);
     });
+    connect(&m_scan, &AvScan::done, this, &Installer::scanDone);
 }
+
+namespace {
+// Steps that wait for oysterAV (m_step).
+constexpr int kCheckFile = 5;
+constexpr int kCheckInstalled = 6;
+// More files than this and the app's whole folder is scanned (one argument, not thousands).
+constexpr int kMaxFiles = 400;
+} // namespace
 
 void Installer::start(const QString &file, const InstallOptions &opt)
 {
@@ -40,11 +49,24 @@ void Installer::start(const QString &file, const InstallOptions &opt)
         fail(QStringLiteral("%1 is not a Windows program or installer").arg(QFileInfo(file).fileName()));
         return;
     }
-    const Config cfg = Config::load();
     m_app = AppRecord();
-    m_app.name = opt.name.isEmpty() ? info.displayName : opt.name;
-    m_app.id = AppRecord::freeId(opt.id.isEmpty() ? m_app.name : opt.id);
-    m_app.runner = isRunner(opt.runner) ? opt.runner : cfg.runner;
+    if (avMode() != QLatin1String("off")) {
+        // Before Wine sees it (avcheck.h).
+        emit stage(QStringLiteral("scan"), QStringLiteral("oysterAV is checking %1").arg(QFileInfo(m_file).fileName()));
+        m_step = kCheckFile;
+        m_scan.start({m_file});
+        return;
+    }
+    startPrefix();
+}
+
+void Installer::startPrefix()
+{
+    const ExeInfo info = inspectExe(m_file);
+    const Config cfg = Config::load();
+    m_app.name = m_opt.name.isEmpty() ? info.displayName : m_opt.name;
+    m_app.id = AppRecord::freeId(m_opt.id.isEmpty() ? m_app.name : m_opt.id);
+    m_app.runner = isRunner(m_opt.runner) ? m_opt.runner : cfg.runner;
     m_app.perms = cfg.perms;
     m_app.source = m_file;
     m_app.created = QDateTime::currentDateTime().toString(Qt::ISODate);
@@ -59,12 +81,41 @@ void Installer::start(const QString &file, const InstallOptions &opt)
         fail(err);
 }
 
+void Installer::scanDone(const AvResult &r)
+{
+    if (r.verdict == AvResult::Unchecked && r.reason == QLatin1String("cancelled")) {
+        fail(QStringLiteral("cancelled"));
+        return;
+    }
+    const bool first = m_step == kCheckFile;
+    const QString what = first ? QFileInfo(m_file).fileName() : m_app.name;
+    const bool stop = !r.clean() && avMode() == QLatin1String("block");
+    avReport(r, what, stop ? AvOutcome::Stopped : AvOutcome::LetThrough);
+    if (stop) {
+        // Nothing of it is installed: the half-made app (if any) goes to the trash in fail().
+        fail(avSentence(r, what) + (first ? QStringLiteral(". It was not run.") : QStringLiteral(". Nothing was added to the menu.")));
+        return;
+    }
+    if (first) {
+        startPrefix();
+        return;
+    }
+    if (r.verdict != AvResult::Unchecked) {
+        AvState st;
+        st.checked = m_scanStart;
+        st.threats = r.threats;
+        saveAvState(m_app.id, st);
+    }
+    collect();
+}
+
 void Installer::bootDone(int code, const QString &error)
 {
     if (!error.isEmpty() || code != 0) {
         fail(error.isEmpty() ? QStringLiteral("Wine could not set up the app's Windows folder (exit %1)").arg(code) : error);
         return;
     }
+    m_bootEnd = QDateTime::currentMSecsSinceEpoch();
     m_before = snapshot(m_app.prefix());
     m_namesBefore = uninstallNames(m_app.prefix());
     m_rootsBefore = wineRoots(m_app.prefix()).keys(); // Linux's own, which Wine copied in
@@ -77,7 +128,7 @@ void Installer::bootDone(int code, const QString &error)
             fail(QStringLiteral("could not copy %1 into the app").arg(QFileInfo(m_file).fileName()));
             return;
         }
-        collect();
+        afterInstall();
         return;
     }
     emit stage(QStringLiteral("installer"), QStringLiteral("Running the installer. Follow its windows; this card updates when it ends."));
@@ -97,7 +148,23 @@ void Installer::installerDone(int code, const QString &error)
     // the result is judged by what they left behind.
     if (code != 0)
         emit output(QStringLiteral("The installer ended with code %1; looking at what it installed.").arg(code));
-    collect();
+    afterInstall();
+}
+
+// What the installer left is checked before any of it reaches the menu (avcheck.h).
+void Installer::afterInstall()
+{
+    takeRegisteredName();
+    if (avMode() == QLatin1String("off")) {
+        collect();
+        return;
+    }
+    m_scanStart = QDateTime::currentMSecsSinceEpoch();
+    const QStringList files = changedFiles(m_app.dir(), m_bootEnd);
+    emit stage(QStringLiteral("check"), files.size() == 1 ? QStringLiteral("oysterAV is checking the file the installer left")
+                                                          : QStringLiteral("oysterAV is checking the %1 files the installer left").arg(files.size()));
+    m_step = kCheckInstalled;
+    m_scan.start(files.size() > kMaxFiles || files.isEmpty() ? QStringList{m_app.dir()} : files);
 }
 
 // The name the installer registered (its Uninstall entry), when the person gave none: the
@@ -124,7 +191,6 @@ void Installer::takeRegisteredName()
 void Installer::collect()
 {
     m_step = 3;
-    takeRegisteredName();
     emit stage(QStringLiteral("entries"), QStringLiteral("Adding %1 to the app menu").arg(m_app.name));
     const QList<Found> found = findPrograms(m_app.prefix(), m_before);
     if (found.isEmpty()) {
@@ -179,7 +245,9 @@ void Installer::cancel()
 {
     if (!m_running)
         return;
-    if (m_session.isRunning())
+    if (m_scan.isRunning())
+        m_scan.cancel();
+    else if (m_session.isRunning())
         m_session.cancel();
     else
         fail(QStringLiteral("cancelled"));
@@ -252,8 +320,10 @@ bool removeApp(const AppRecord &app, QString *error)
     }
     removeDesktopFiles(app.id);
     // Its local HTTPS root key (localcert.h) goes for good: nothing can sign with it again.
-    if (!app.id.isEmpty())
+    if (!app.id.isEmpty()) {
         QDir(certDir(app.id)).removeRecursively();
+        QFile::remove(avRoot() + u'/' + app.id + QStringLiteral(".json")); // oysterAV's verdicts on it
+    }
     for (const Entry &e : app.entries)
         removeIcon(e.icon);
     // Only the app's own folder, which uQexec made, and to the trash so it can come back

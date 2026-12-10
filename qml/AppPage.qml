@@ -10,7 +10,8 @@ import "logic.js" as Logic
 ScrollView {
     id: page
     property string appId
-    readonly property var app: App.app(appId)
+    // Read again whenever the list is (a check or a trust that ran on its own ended).
+    readonly property var app: App.apps.length >= 0 ? App.app(appId) : ({})
     signal toast(string text)
     signal removed()
     contentWidth: availableWidth
@@ -41,6 +42,47 @@ ScrollView {
                     spacing: 4
                     Label { text: "Windows app · " + page.app.id; color: Theme.textMuted; font.pointSize: Theme.smallSize }
                     UqCopy { copyText: page.app.id || "" }
+                }
+                Label {
+                    visible: !Logic.avFlagged(page.app)
+                    text: Logic.avLine(page.app, page.now, App.config.virus_check)
+                    color: Theme.textMuted
+                    font.pointSize: Theme.smallSize
+                }
+            }
+        }
+
+        // oysterAV flagged a file of this app (avcheck.h): what, and the way back.
+        Rectangle {
+            visible: Logic.avFlagged(page.app)
+            Layout.fillWidth: true
+            implicitHeight: avCol.implicitHeight + 24
+            radius: Theme.radiusControl
+            color: Theme.surface
+            border.color: Theme.error
+            ColumnLayout {
+                id: avCol
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 8
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: Logic.avThreatText(page.app); color: Theme.error; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                    UqCopy { copyText: (page.app.av && page.app.av.threats || []).map(t => t.name + "  " + t.path).join("\n") }
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: App.config.virus_check === "block"
+                          ? "It won't start, and gets no new permission or certificate, until oysterAV checks it clean. Quarantine the file in oysterAV and check again, or remove the app."
+                          : "Virus check is set to Warn, so it still starts. Quarantine the file in oysterAV and check again, or remove the app."
+                    color: Theme.textMuted
+                    font.pointSize: Theme.smallSize
+                    wrapMode: Text.Wrap
+                }
+                RowLayout {
+                    spacing: 6
+                    PillButton { iconName: "check"; text: avPoll.running ? "Checking…" : "Check again"; primary: true; enabled: !avPoll.running; onClicked: page.checkAgain() }
+                    PillButton { iconName: "trash"; text: "Remove " + (page.app.name || ""); onClicked: confirm.open() }
                 }
             }
         }
@@ -215,6 +257,27 @@ ScrollView {
             Layout.bottomMargin: Theme.gapOut
             Item { Layout.fillWidth: true }
             PillButton { iconName: "trash"; text: "Remove " + (page.app.name || ""); onClicked: confirm.open() }
+        }
+    }
+
+    property double now: Date.now()
+    Timer { interval: 30000; running: page.visible; repeat: true; onTriggered: page.now = Date.now() }
+    // `uqexec check --all` runs on its own: read the app again for a while.
+    function checkAgain() {
+        App.checkApp(page.appId);
+        avPoll.left = 30;
+        avPoll.restart();
+    }
+    Timer {
+        id: avPoll
+        property int left: 0
+        interval: 2000
+        repeat: true
+        onTriggered: {
+            App.refresh();
+            page.now = Date.now();
+            if (--left <= 0 || !Logic.avFlagged(page.app))
+                stop();
         }
     }
 

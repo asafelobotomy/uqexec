@@ -1,4 +1,5 @@
 #include "certstore.h"
+#include "notify.h"
 #include "localcert.h"
 
 #include <QDir>
@@ -256,15 +257,7 @@ void noticeNewRoots(const AppRecord &app)
                              .arg(app.name, names.join(QStringLiteral(", ")),
                                   broad ? QStringLiteral(" It could vouch for any website.") : QString());
     qInfo("uqexec: %s added certificates: %s", qPrintable(app.id), qPrintable(names.join(QStringLiteral(", "))));
-    // gdbus (glib2, a dependency) so the CLI needs no D-Bus module of its own. Its arguments are
-    // GVariant text: strings go quoted.
-    auto gv = [](QString t) { return u'\'' + t.replace(u'\\', QStringLiteral("\\\\")).replace(u'\'', QStringLiteral("\\'")) + u'\''; };
-    QProcess::startDetached(QStringLiteral("gdbus"), {
-        QStringLiteral("call"), QStringLiteral("--session"), QStringLiteral("--dest"), QStringLiteral("org.freedesktop.Notifications"),
-        QStringLiteral("--object-path"), QStringLiteral("/org/freedesktop/Notifications"),
-        QStringLiteral("--method"), QStringLiteral("org.freedesktop.Notifications.Notify"), gv(QStringLiteral("uQexec")), QStringLiteral("0"),
-        gv(QStringLiteral("io.github.asafelobotomy.uqexec")), gv(QStringLiteral("%1 added a certificate").arg(app.name)), gv(body),
-        QStringLiteral("@as []"), QStringLiteral("@a{sv} {}"), QStringLiteral("-1")});
+    notify(QStringLiteral("%1 added a certificate").arg(app.name), body);
 }
 
 } // namespace uqexec

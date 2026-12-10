@@ -1,4 +1,5 @@
 #include "app.h"
+#include "avcheck.h"
 #include "clijson.h"
 #include "config.h"
 #include "desktop.h"
@@ -206,13 +207,22 @@ void App::trustCert(const QString &id, const QString &thumbprint, bool on)
     startDetached(args);
 }
 
+void App::checkApp(const QString &id)
+{
+    startDetached({QStringLiteral("check"), id, QStringLiteral("--all")});
+}
+
 QString App::setPerm(const QString &id, const QString &assignment)
 {
     AppRecord a;
     QString e;
     if (!AppRecord::load(id, &a, &e))
         return e;
+    const Perms before = a.perms;
     if (e = a.perms.apply(assignment); !e.isEmpty())
+        return e;
+    // An app oysterAV flagged gets nothing more (avcheck.h).
+    if (a.perms.grantsMoreThan(before) && !avAppClear(a, &e))
         return e;
     if (!a.save(&e))
         return e;
@@ -251,6 +261,8 @@ QString App::addProgram(const QString &id, const QString &pathOrUrl)
     const QString path = localPath(pathOrUrl);
     if (!isInside(path, a.prefix()))
         return QStringLiteral("Pick a program inside %1's own C: drive").arg(a.name);
+    if (!avAppClear(a, &e))
+        return e;
     if (addEntry(a, path, QString(), &e) < 0)
         return e;
     refresh();

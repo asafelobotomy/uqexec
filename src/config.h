@@ -16,6 +16,9 @@ struct Config {
     QString proton = QStringLiteral("UMU-Proton");
     /// Ask before an installer runs ("ask") or go straight to it ("install").
     QString openInstaller = QStringLiteral("ask");
+    /// What oysterAV's verdicts do (avcheck.h; owner, 2026-12-10: nothing infected gets in):
+    /// "block" stops a threat and anything oysterAV couldn't check, "warn" only says so, "off".
+    QString virusCheck = QStringLiteral("block");
     Perms perms = Perms::defaults();
 
     static Config load();

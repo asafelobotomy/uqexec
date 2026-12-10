@@ -24,13 +24,16 @@ function folderTitle(choices, key) {
 }
 
 // The install card's steps and which are done for the step in progress.
+// "scan" and "check" are oysterAV looking at the installer, then at what it left.
 var STEPS = [
+    { key: "scan", label: "Virus check" },
     { key: "prefix", label: "Windows folder" },
     { key: "installer", label: "Installer" },
+    { key: "check", label: "Files checked" },
     { key: "entries", label: "App menu" }
 ];
 function stepState(current, key) {
-    var order = ["prepare", "prefix", "installer", "entries", "done"];
+    var order = ["prepare", "scan", "prefix", "installer", "check", "entries", "done"];
     var c = order.indexOf(current), k = order.indexOf(key);
     if (current === "failed" || c < 0 || k < 0)
         return "todo";
@@ -47,7 +50,8 @@ function runnerLabel(r) {
 // A short line about an app for the list: "Wine · 2 programs".
 function appLine(app) {
     var n = app.entries ? app.entries.length : 0;
-    return runnerLabel(app.runner) + " · " + n + (n === 1 ? " program" : " programs");
+    return runnerLabel(app.runner) + " · " + n + (n === 1 ? " program" : " programs")
+        + (avFlagged(app) ? " · flagged by oysterAV" : "");
 }
 
 // The folders an app sees, as one line: "Documents, Downloads" / "Whole home" / "Only its own".
@@ -78,4 +82,34 @@ function certSummary(c) {
     var reach = c.broad ? "could vouch for any website"
                         : "only " + names.join(", ") + (ips ? " and local addresses" : "");
     return who + " · " + reach + " · " + (c.trusted ? "trusted on this computer" : "not trusted on Linux");
+}
+
+// What oysterAV last said about an app (avcheck.h; clijson's "av": {checked, threats}).
+function avFlagged(app) {
+    return !!(app && app.av && app.av.threats && app.av.threats.length);
+}
+// "oysterAV found Win.Trojan.X in update.exe, Eicar in a.dll and 2 more".
+function avThreatText(app) {
+    var t = (app && app.av && app.av.threats) || [];
+    var parts = t.slice(0, 3).map(function (x) {
+        var file = String(x.path || "").split("/").pop();
+        return (x.name || "a threat") + (file ? " in " + file : "");
+    });
+    if (t.length > 3)
+        parts.push((t.length - 3) + " more");
+    return "oysterAV found " + parts.join(", ");
+}
+// The quiet line under an app's name: when oysterAV last looked, or that it is off.
+function avLine(app, now, mode) {
+    if (mode === "off")
+        return "Virus check is off (uQexec settings)";
+    var checked = app && app.av ? app.av.checked : 0;
+    if (!checked)
+        return "oysterAV checks it before it next starts";
+    var s = Math.max(0, Math.round((now - checked) / 1000));
+    var ago = s < 60 ? "just now"
+            : s < 3600 ? Math.round(s / 60) + " min ago"
+            : s < 86400 ? Math.round(s / 3600) + " h ago"
+            : Math.round(s / 86400) + " days ago";
+    return "Checked by oysterAV " + ago;
 }

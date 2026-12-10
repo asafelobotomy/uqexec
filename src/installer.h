@@ -8,6 +8,7 @@
 #pragma once
 
 #include "apprecord.h"
+#include "avcheck.h"
 #include "session.h"
 
 #include <QObject>
@@ -45,6 +46,9 @@ signals:
     void finished(bool ok, const QString &appId, const QString &error);
 
 private:
+    void startPrefix();
+    void scanDone(const AvResult &r);
+    void afterInstall();
     void bootDone(int code, const QString &error);
     void installerDone(int code, const QString &error);
     void takeRegisteredName();
@@ -52,6 +56,9 @@ private:
     void fail(const QString &error);
 
     Session m_session;
+    AvScan m_scan;         // oysterAV: the installer first, then what it left (avcheck.h)
+    qint64 m_bootEnd = 0;  // ms: files changed after this are the installer's
+    qint64 m_scanStart = 0;
     AppRecord m_app;
     QString m_file;
     InstallOptions m_opt;

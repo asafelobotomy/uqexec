@@ -32,7 +32,7 @@ test("manifest: uq_api 2, every command used, every arg pattern anchored", () =>
 test("manifest: the key pattern names every key the page sets", () => {
   const set = manifest.command.find((c) => c.id === "config-set");
   const key = new RegExp(set.args[0].pattern);
-  for (const k of ["runner", "proton", "folders", ...L.SWITCHES])
+  for (const k of ["runner", "proton", "folders", "virus_check", ...L.SWITCHES])
     assert.ok(key.test(k), k);
   for (const m of qml.matchAll(/key: "([a-z_]+)"/g))
     assert.ok(key.test(m[1]), m[1]);
@@ -41,7 +41,7 @@ test("manifest: the key pattern names every key the page sets", () => {
 test("manifest: the value pattern takes what the page sends and nothing that starts with -", () => {
   const set = manifest.command.find((c) => c.id === "config-set");
   const value = new RegExp(set.args[1].pattern);
-  for (const ok of ["on", "off", ...L.RUNNERS, "UMU-Proton", "GE-Proton10-25", "", "documents", L.FOLDERS.join(","),
+  for (const ok of ["on", "off", ...L.RUNNERS, ...L.AV_MODES, "UMU-Proton", "GE-Proton10-25", "", "documents", L.FOLDERS.join(","),
                     "documents,/data/My Games"])
     assert.ok(value.test(ok), ok);
   for (const bad of ["-rf", "on;rm", "relative/dir", "documents,-x", "a\nb", "~/x"])
@@ -68,6 +68,8 @@ test("parseApps", () => {
     { id: "game", runner: "proton", entries: [{}, {}] }, { name: "no id" }, null] });
   assert.deepEqual(apps, [{ id: "7-zip", name: "7-Zip", line: "Wine · 1 program" },
                           { id: "game", name: "game", line: "Proton · 2 programs" }]);
+  assert.equal(L.parseApps({ code: 0, output: [{ id: "x", entries: [], av: { threats: [{ name: "T" }] } }] })[0].line,
+               "Wine · 0 programs · flagged by oysterAV");
   assert.deepEqual(L.parseApps({ error: "x" }), []);
   assert.deepEqual(L.parseApps({ code: 0, output: {} }), []);
   assert.equal(L.appCount(0), "No Windows apps yet.");
@@ -94,6 +96,8 @@ test("parseDoctor", () => {
   assert.deepEqual(some.missing, ["umu-launcher", "icoutils"]);
   assert.match(some.summary, /sudo pacman -S umu-launcher icoutils$/);
   assert.equal(L.parseDoctor({ error: "x" }).ok, false);
+  assert.match(L.parseDoctor({ code: 0, output: Object.assign({}, all, { "oyst-cli": false }) }).summary, /oysterAV isn't installed/);
+  assert.doesNotMatch(L.parseDoctor({ code: 0, output: Object.assign({}, all, { "oyst-cli": true }) }).summary, /oysterAV/);
 });
 
 test("failure, notes and indexOf", () => {

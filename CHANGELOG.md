@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.10 — 2026-12-10
+
+- oysterAV checks Windows programs at every step (`virus_check`: block, the default; warn; off).
+  The installer or program is checked before Wine sees it, and what an install leaves is checked
+  before it reaches the menu. An app's added or changed files are checked before it starts and
+  again when it ends (self-updaters, downloads). A run once or a run inside an app is checked
+  first, and so is a program added from outside the app.
+- A flagged app doesn't start, gets no new permission and has no certificate trusted until it
+  checks clean. Its page shows what oysterAV found, with Check again (`uqexec check ID --all`).
+  Quarantine stays oysterAV's to do; uQexec never moves a file.
+- Block also stops anything oysterAV couldn't check: not installed, no ClamAV, busy for five
+  minutes. Never treated as clean. UQEXEC-009 (threat) and UQEXEC-010 (couldn't check).
+- Verdicts are kept in `~/.local/share/uqexec/av/`, covered over in every sandbox so an app can't
+  clear its own flag. The package now depends on oysterav.
+- Settings and the uQ page have a Virus check choice; doctor reports oysterAV.
+
 ## 0.1.9 — 2026-12-10
 
 - **Certificate recipes.** The Lovense Connect fix is now a recipe, a small JSON file
