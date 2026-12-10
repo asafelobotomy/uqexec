@@ -35,6 +35,11 @@ They start, show in the dock and close like any other app. Built on Wine, with P
   (Lovense Connect) gets one made by uQexec from a recipe (`certs/*.json`), limited to the app's
   own names. Roots an app adds to its Windows trust list are listed on its page; Linux apps trust
   either only when you say so (`uqexec certs ID`, `uqexec trust ID on|off`).
+- **Virus check**: oysterAV looks at every installer and program before Wine runs it, at what an
+  install leaves, and at the files an app adds or changes before it starts again. A flagged app
+  doesn't start and gets no new permission or certificate until it checks clean (`uqexec check
+  ID --all`). `uqexec config virus_check block|warn|off`; block, the default, also stops what
+  oysterAV couldn't check.
 - **Remove** takes away the app's menu entries and icons and moves its folder to the trash.
 - **uQ Settings › Windows apps**: the installed apps, and the defaults new apps get.
 

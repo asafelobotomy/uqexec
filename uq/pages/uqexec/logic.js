@@ -5,6 +5,9 @@
 
 var RUNNERS = ["wine", "proton"];
 var RUNNER_LABELS = ["Wine (best for apps)", "Proton (best for games)"];
+// What oysterAV's verdicts do (config virus_check).
+var AV_MODES = ["block", "warn", "off"];
+var AV_LABELS = ["Block threats and anything unchecked", "Warn only", "Off"];
 var FOLDERS = ["documents", "download", "pictures", "music", "videos", "desktop"];
 var FOLDER_LABELS = ["Documents", "Downloads", "Pictures", "Music", "Videos", "Desktop"];
 var SWITCHES = ["network", "sound", "gpu", "input", "portals", "drives", "camera", "serial", "home"];
@@ -27,8 +30,10 @@ function parseApps(result) {
         return [];
     return result.output.filter(a => UqPage.isObject(a) && typeof a.id === "string").map(a => {
         const n = Array.isArray(a.entries) ? a.entries.length : 0;
+        const flagged = UqPage.isObject(a.av) && Array.isArray(a.av.threats) && a.av.threats.length > 0;
         return { id: a.id, name: a.name || a.id,
-                 line: (a.runner === "proton" ? "Proton" : "Wine") + " · " + UqPage.plural(n, "program", "programs") };
+                 line: (a.runner === "proton" ? "Proton" : "Wine") + " · " + UqPage.plural(n, "program", "programs")
+                     + (flagged ? " · flagged by oysterAV" : "") };
     });
 }
 
@@ -53,9 +58,11 @@ function parseDoctor(result) {
     const need = [["wine", "wine"], ["bwrap", "bubblewrap"], ["umu-run", "umu-launcher"],
                   ["xdg-dbus-proxy", "xdg-dbus-proxy"], ["wrestool", "icoutils"]];
     const missing = need.filter(n => o[n[0]] !== true).map(n => n[1]);
+    // oysterAV is on the AUR, not pacman's: said on its own.
+    const av = o["oyst-cli"] === false ? " oysterAV isn't installed (AUR: oysterav), so nothing can be virus-checked." : "";
     return { ok: true, missing: missing,
-             summary: missing.length === 0 ? "Wine, Proton (umu-launcher), the sandbox and the icon reader are all installed."
-                 : "Missing: " + missing.join(", ") + ". Install with: sudo pacman -S " + missing.join(" ") };
+             summary: (missing.length === 0 ? "Wine, Proton (umu-launcher), the sandbox and the icon reader are all installed."
+                 : "Missing: " + missing.join(", ") + ". Install with: sudo pacman -S " + missing.join(" ")) + av };
 }
 
 function failure(result) {

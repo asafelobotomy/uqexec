@@ -24,6 +24,9 @@ Config Config::load()
         c.proton = o.value(QLatin1String("proton")).toString();
     if (o.value(QLatin1String("open_installer")).toString() == QLatin1String("install"))
         c.openInstaller = QStringLiteral("install");
+    if (const QString v = o.value(QLatin1String("virus_check")).toString();
+        v == QLatin1String("warn") || v == QLatin1String("off"))
+        c.virusCheck = v;
     c.perms = Perms::fromJson(o.value(QLatin1String("perms")).toObject());
     return c;
 }
@@ -35,6 +38,7 @@ bool Config::save(QString *error) const
     QJsonObject o{{QStringLiteral("runner"), runner},
                   {QStringLiteral("proton"), proton},
                   {QStringLiteral("open_installer"), openInstaller},
+                  {QStringLiteral("virus_check"), virusCheck},
                   {QStringLiteral("perms"), perms.toJson()}};
     if (!f.open(QIODevice::WriteOnly)) {
         if (error) *error = f.errorString();
@@ -51,7 +55,7 @@ bool Config::save(QString *error) const
 QStringList Config::keys()
 {
     QStringList k{QStringLiteral("runner"), QStringLiteral("proton"), QStringLiteral("open_installer"),
-                  QStringLiteral("folders")};
+                  QStringLiteral("virus_check"), QStringLiteral("folders")};
     for (const QString &s : Perms::switchNames())
         k.append(s);
     return k;
@@ -62,6 +66,7 @@ QString Config::get(const QString &key) const
     if (key == QLatin1String("runner")) return runner;
     if (key == QLatin1String("proton")) return proton;
     if (key == QLatin1String("open_installer")) return openInstaller;
+    if (key == QLatin1String("virus_check")) return virusCheck;
     if (key == QLatin1String("folders")) return perms.folders.join(u',');
     if (Perms::switchNames().contains(key))
         return perms.flag(key) ? QStringLiteral("on") : QStringLiteral("off");
@@ -86,6 +91,12 @@ QString Config::set(const QString &key, const QString &value)
         if (value != QLatin1String("ask") && value != QLatin1String("install"))
             return QStringLiteral("open_installer is ask or install");
         openInstaller = value;
+        return QString();
+    }
+    if (key == QLatin1String("virus_check")) {
+        if (value != QLatin1String("block") && value != QLatin1String("warn") && value != QLatin1String("off"))
+            return QStringLiteral("virus_check is block, warn or off");
+        virusCheck = value;
         return QString();
     }
     if (key == QLatin1String("folders") || Perms::switchNames().contains(key))

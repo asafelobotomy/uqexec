@@ -1,4 +1,5 @@
 #include "cli.h"
+#include "avcheck.h"
 #include "certstore.h"
 #include "localcert.h"
 #include "desktop.h"
@@ -34,6 +35,7 @@ QString usage()
         "  uqexec set ID name|runner|proton|display VALUE\n"
         "  uqexec entry-add ID PATH [--name N]  add a program of the app to the menu\n"
         "  uqexec entry-remove ID N             take entry N out of the menu\n"
+        "  uqexec check ID [--all]              have oysterAV look at what the app changed (--all: everything)\n"
         "  uqexec certs ID [--json]             certificates the app could have Linux trust\n"
         "  uqexec trust ID on|off [THUMBPRINT]  trust one on Linux (none: the one uQexec made for it)\n"
         "  uqexec tool ID winecfg|regedit|taskmgr|explorer|cmd|uninstaller|kill\n"
@@ -42,7 +44,9 @@ QString usage()
         "  uqexec remove ID                     remove the app (its folder goes to the trash)\n"
         "  uqexec inspect FILE [--json]         what a Windows file is (name, installer or not)\n"
         "  uqexec config [KEY [VALUE]] [--json] defaults for new apps\n"
-        "  uqexec doctor [--json]               check Wine, umu-launcher, bwrap and icoutils\n");
+        "  uqexec doctor [--json]               check Wine, umu-launcher, bwrap and icoutils\n"
+        "\nEvery program installed or run, and every file an app adds, is checked by oysterAV first\n"
+        "(config virus_check: block, warn or off). A blocked step exits 3.\n");
 }
 
 bool isCliCommand(const QStringList &args)
@@ -50,7 +54,7 @@ bool isCliCommand(const QStringList &args)
     static const QStringList cmds = {
         QStringLiteral("install"), QStringLiteral("run"), QStringLiteral("launch"), QStringLiteral("list"),
         QStringLiteral("info"), QStringLiteral("perms"), QStringLiteral("set"), QStringLiteral("entry-add"),
-        QStringLiteral("entry-remove"), QStringLiteral("tool"), QStringLiteral("trust"), QStringLiteral("certs"), QStringLiteral("remove"), QStringLiteral("inspect"),
+        QStringLiteral("entry-remove"), QStringLiteral("tool"), QStringLiteral("trust"), QStringLiteral("certs"), QStringLiteral("check"), QStringLiteral("remove"), QStringLiteral("inspect"),
         QStringLiteral("config"), QStringLiteral("doctor"), QStringLiteral("--help"), QStringLiteral("-h"),
         QStringLiteral("help"), QStringLiteral("--version")};
     return !args.isEmpty() && cmds.contains(args.first());
@@ -87,6 +91,11 @@ int launchApp(const QString &id, int entry, const QStringList &files, QTextStrea
         args.append(unixToWindows(app.prefix(), path));
         shared.append(path); // a file you open with the app is the app's to read and save
     }
+    // oysterAV first: what the app added or changed since its last check (avcheck.h).
+    if (QString ae; !avGateApp(app, app.name, &ae)) {
+        err << "uqexec: " << ae << Qt::endl;
+        return 3;
+    }
     // Certificates some apps make with Windows-only tools (Lovense Connect's local HTTPS).
     if (QString ce; !prepareLocalCert(app, &ce))
         qWarning("[UQEXEC-008] %s: can't make its local HTTPS certificate: %s", qPrintable(id), qPrintable(ce));
@@ -96,6 +105,7 @@ int launchApp(const QString &id, int entry, const QStringList &files, QTextStrea
     if (code < 0 && !e.isEmpty())
         err << "uqexec: " << e << Qt::endl;
     noticeNewRoots(app); // a root certificate the app added for itself (certstore.h)
+    avAfterRun(app);     // what it downloaded or updated while it ran
     // Programs often register their file types on first run: pick them up for "Open with".
     QString de;
     if (!writeDesktopFiles(app, &de))
@@ -109,6 +119,11 @@ int runOnce(const QString &file, const QStringList &args, QTextStream &err, cons
     if (!inspectExe(path).isWindows) {
         err << "uqexec: " << file << " is not a Windows program" << Qt::endl;
         return 2;
+    }
+    // oysterAV looks at it before Wine does (avcheck.h).
+    if (QString ae; !avGateFiles({path}, QFileInfo(path).fileName(), &ae)) {
+        err << "uqexec: " << ae << ". It was not run." << Qt::endl;
+        return 3;
     }
     AppRecord app;
     if (!inApp.isEmpty()) {
@@ -126,12 +141,18 @@ int runOnce(const QString &file, const QStringList &args, QTextStream &err, cons
         app.perms = cfg.perms;
         app.save();
     }
+    // The app it runs in must itself be clear.
+    if (QString ae; !avGateApp(app, app.name, &ae)) {
+        err << "uqexec: " << ae << Qt::endl;
+        return 3;
+    }
     QString e;
     const bool msi = path.endsWith(QLatin1String(".msi"), Qt::CaseInsensitive);
     const Command cmd = msi ? installerCommand(app, path, args) : programCommand(app, path, args);
     const int code = Session::runBlocking(app, cmd, QStringLiteral("run"), &e);
     if (code < 0 && !e.isEmpty())
         err << "uqexec: " << e << Qt::endl;
+    avAfterRun(app);
     // What it ran may have registered file types (a plug-in, a second program): pick them up.
     if (!inApp.isEmpty() && !writeDesktopFiles(app, &e))
         qWarning("uqexec: can't refresh the menu entries of %s: %s", qPrintable(app.id), qPrintable(e));
@@ -203,6 +224,27 @@ int runCli(const QStringList &args, QTextStream &out, QTextStream &err)
         if (rest.isEmpty())
             return fail(QStringLiteral("launch needs an app id"), 2);
         return launchApp(rest.first(), entry, rest.mid(1), err);
+    }
+    if (cmd == QLatin1String("check")) {
+        AppRecord app;
+        QString e;
+        if (!AppRecord::load(rest.value(0), &app, &e))
+            return fail(e, 2);
+        const AvResult r = checkApp(app, rest.contains(QStringLiteral("--all")));
+        const AvState st = loadAvState(app.id);
+        if (r.verdict == AvResult::Unchecked)
+            return fail(avSentence(r, app.name), 2);
+        if (st.flagged()) {
+            AvResult f;
+            f.verdict = AvResult::Threat;
+            f.threats = st.threats;
+            out << avSentence(f, app.name) << Qt::endl;
+            for (const Threat &t : st.threats)
+                out << "  " << t.name << "  " << t.path << Qt::endl;
+            return 1;
+        }
+        out << avSentence(r, app.name) << Qt::endl;
+        return 0;
     }
     return runInfoCli(cmd, rest, json, out, err);
 }

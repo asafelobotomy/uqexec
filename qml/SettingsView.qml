@@ -51,6 +51,21 @@ ScrollView {
             wrapMode: Text.Wrap
         }
 
+        Label { text: "Virus check (oysterAV)"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+        UqCombo {
+            Layout.preferredWidth: 360
+            model: ["Block threats and anything unchecked", "Warn only", "Off"]
+            currentIndex: App.config.virus_check === "warn" ? 1 : App.config.virus_check === "off" ? 2 : 0
+            onActivated: i => view.report(App.setConfig("virus_check", ["block", "warn", "off"][i]))
+        }
+        Label {
+            Layout.fillWidth: true
+            text: "oysterAV looks at every installer and program before Wine runs it, at what each install leaves, and at the files an app adds or changes before it starts again. A flagged app gets no new permission or certificate. Block also stops anything oysterAV couldn't check."
+            color: Theme.textMuted
+            font.pointSize: Theme.smallSize
+            wrapMode: Text.Wrap
+        }
+
         Label { text: "New apps' sandbox"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
         PermsView {
             Layout.fillWidth: true
@@ -75,7 +90,8 @@ ScrollView {
                 { key: "umu-run", label: "umu-launcher (Proton)", pkg: "umu-launcher" },
                 { key: "bwrap", label: "bubblewrap (the sandbox)", pkg: "bubblewrap" },
                 { key: "xdg-dbus-proxy", label: "Desktop services filter", pkg: "xdg-dbus-proxy" },
-                { key: "wrestool", label: "Icon reader", pkg: "icoutils" }
+                { key: "wrestool", label: "Icon reader", pkg: "icoutils" },
+                { key: "oyst-cli", label: "oysterAV (virus check)", hint: "install oysterAV (AUR: oysterav)" }
             ]
             delegate: RowLayout {
                 required property var modelData
@@ -83,7 +99,7 @@ ScrollView {
                 spacing: 8
                 Label { text: ok ? "✓" : "✕"; color: ok ? Theme.success : Theme.error }
                 Label { text: modelData.label; color: Theme.text }
-                Label { visible: !ok; text: "missing: sudo pacman -S " + modelData.pkg; color: Theme.textMuted; font.pointSize: Theme.smallSize }
+                Label { visible: !ok; text: "missing: " + (modelData.hint || "sudo pacman -S " + modelData.pkg); color: Theme.textMuted; font.pointSize: Theme.smallSize }
             }
         }
         Label {

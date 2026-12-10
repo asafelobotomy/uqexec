@@ -22,7 +22,10 @@ test("stepState follows the install", () => {
   assert.equal(L.stepState("done", "entries"), "done");
   assert.equal(L.stepState("failed", "prefix"), "todo");
   assert.equal(L.stepState("", "prefix"), "todo");
-  assert.deepEqual(L.STEPS.map((s) => s.key), ["prefix", "installer", "entries"]);
+  assert.equal(L.stepState("scan", "prefix"), "todo");
+  assert.equal(L.stepState("check", "installer"), "done");
+  assert.equal(L.stepState("check", "entries"), "todo");
+  assert.deepEqual(L.STEPS.map((s) => s.key), ["scan", "prefix", "installer", "check", "entries"]);
 });
 
 test("app lines", () => {
@@ -30,6 +33,7 @@ test("app lines", () => {
   assert.equal(L.runnerLabel("wine"), "Wine");
   assert.equal(L.appLine({ runner: "wine", entries: [{}] }), "Wine · 1 program");
   assert.equal(L.appLine({ runner: "proton" }), "Proton · 0 programs");
+  assert.equal(L.appLine({ runner: "wine", entries: [{}], av: { threats: [{ name: "T" }] } }), "Wine · 1 program · flagged by oysterAV");
   assert.equal(L.foldersLine({ perms: { folders: ["documents", "/data/Games"] } }, CHOICES), "Documents, /data/Games");
   assert.equal(L.foldersLine({ perms: { folders: [], home: true } }, CHOICES), "Whole home folder");
   assert.equal(L.foldersLine({ perms: { folders: [] } }, CHOICES), "Only its own files");
@@ -50,4 +54,18 @@ test("certSummary", () => {
                "Made by uQexec for Lovense Connect · only lovense.club and local addresses · trusted on this computer");
   assert.equal(L.certSummary({ source: "app", broad: true, trusted: false, permitted: [] }),
                "Added by the app · could vouch for any website · not trusted on Linux");
+});
+
+test("oysterAV lines", () => {
+  const flagged = { av: { checked: 1000, threats: [{ path: "/x/drive_c/update.exe", name: "Win.Trojan" }] } };
+  assert.equal(L.avFlagged(flagged), true);
+  assert.equal(L.avFlagged({ av: { checked: 5, threats: [] } }), false);
+  assert.equal(L.avFlagged({}), false);
+  assert.equal(L.avThreatText(flagged), "oysterAV found Win.Trojan in update.exe");
+  const many = { av: { threats: [1, 2, 3, 4, 5].map(i => ({ path: "/a/f" + i, name: "T" + i })) } };
+  assert.equal(L.avThreatText(many), "oysterAV found T1 in f1, T2 in f2, T3 in f3, 2 more");
+  assert.equal(L.avLine({}, 0, "block"), "oysterAV checks it before it next starts");
+  assert.equal(L.avLine(flagged, 1000 + 120000, "block"), "Checked by oysterAV 2 min ago");
+  assert.equal(L.avLine(flagged, 1000 + 3 * 86400000, "warn"), "Checked by oysterAV 3 days ago");
+  assert.equal(L.avLine(flagged, 2000, "off"), "Virus check is off (uQexec settings)");
 });

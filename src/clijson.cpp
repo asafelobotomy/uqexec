@@ -1,4 +1,5 @@
 #include "clijson.h"
+#include "avcheck.h"
 #include "config.h"
 #include "desktop.h"
 #include "foreign.h"
@@ -32,6 +33,12 @@ QJsonObject appJson(const AppRecord &app)
                                    {QStringLiteral("path"), resolveFolder(f)}});
     o.insert(QStringLiteral("folders"), folders);
     o.insert(QStringLiteral("localHttps"), !localRootFile(app.id).isEmpty());
+    // What oysterAV last said (avcheck.h): when, and anything it flagged that is still there.
+    const AvState av = loadAvState(app.id);
+    QJsonArray threats;
+    for (const Threat &t : av.threats)
+        threats.append(QJsonObject{{QStringLiteral("path"), t.path}, {QStringLiteral("name"), t.name}});
+    o.insert(QStringLiteral("av"), QJsonObject{{QStringLiteral("checked"), double(av.checked)}, {QStringLiteral("threats"), threats}});
     return o;
 }
 
@@ -47,6 +54,7 @@ QJsonObject doctorJson()
     QJsonObject o;
     for (const char *p : {"wine", "wineserver", "umu-run", "bwrap", "xdg-dbus-proxy", "wrestool", "icotool"})
         o.insert(QString::fromLatin1(p), !QStandardPaths::findExecutable(QString::fromLatin1(p)).isEmpty());
+    o.insert(QStringLiteral("oyst-cli"), !oystCli().isEmpty());
     return o;
 }
 
@@ -105,6 +113,7 @@ int runInfoCli(const QString &cmd, const QStringList &rest, bool json, QTextStre
         if (!loadApp(rest, &app, err))
             return 2;
         bool changed = false;
+        const Perms before = app.perms;
         for (const QString &a : rest.mid(1)) {
             if (cmd != QLatin1String("perms"))
                 return fail(QStringLiteral("unexpected argument %1").arg(a), 2);
@@ -112,6 +121,9 @@ int runInfoCli(const QString &cmd, const QStringList &rest, bool json, QTextStre
                 return fail(pe, 2);
             changed = true;
         }
+        // An app oysterAV flagged gets nothing more (avcheck.h).
+        if (changed && app.perms.grantsMoreThan(before) && !avAppClear(app, &e))
+            return fail(e, 3);
         if (changed && !app.save(&e))
             return fail(e);
         if (json)
@@ -137,6 +149,13 @@ int runInfoCli(const QString &cmd, const QStringList &rest, bool json, QTextStre
         if (!loadApp(rest, &app, err) || rest.size() < 2)
             return rest.size() < 2 ? fail(QStringLiteral("entry-add needs an app id and a program"), 2) : 2;
         const int n = rest.indexOf(QStringLiteral("--name"));
+        if (!avAppClear(app, &e))
+            return fail(e, 3);
+        // A program from outside the app is looked at before it joins (avcheck.h); one inside
+        // its prefix is covered by the app's own checks.
+        if (const QString path = windowsToUnix(app.prefix(), rest.at(1));
+            !path.isEmpty() && !isInside(path, app.prefix()) && !avGateFiles({path}, QFileInfo(path).fileName(), &e))
+            return fail(e, 3);
         const int added = addEntry(app, rest.at(1), n > 0 ? rest.value(n + 1) : QString(), &e);
         if (added < 0)
             return fail(e);
@@ -176,6 +195,9 @@ int runInfoCli(const QString &cmd, const QStringList &rest, bool json, QTextStre
             const QString v = rest.value(1);
             if (v != QLatin1String("on") && v != QLatin1String("off"))
                 return fail(QStringLiteral("trust takes on or off, and a certificate's thumbprint (uqexec certs ID) unless it's uQexec's own"), 2);
+            // Linux trusts a certificate only for an app whose files are checked and clean.
+            if (v == QLatin1String("on") && !avGateApp(app, app.name, &e))
+                return fail(e + QStringLiteral(". Its certificate was not trusted."), 3);
             if (!setCertTrusted(app, rest.value(2), v == QLatin1String("on"), &e))
                 return fail(e);
         }

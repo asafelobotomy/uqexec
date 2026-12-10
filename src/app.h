@@ -77,6 +77,8 @@ public:
     /// password through pkexec, so it runs on its own; "" = the one uQexec made).
     Q_INVOKABLE QVariantList certs(const QString &id) const;
     Q_INVOKABLE void trustCert(const QString &id, const QString &thumbprint, bool on);
+    /// oysterAV looks at all of the app's files again, in the background (`uqexec check --all`).
+    Q_INVOKABLE void checkApp(const QString &id);
     /// Each returns "" when it applied, else what went wrong.
     Q_INVOKABLE QString setPerm(const QString &id, const QString &assignment);
     Q_INVOKABLE QString set(const QString &id, const QString &key, const QString &value);

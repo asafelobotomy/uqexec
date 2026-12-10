@@ -25,6 +25,11 @@ label = "Proton version"
 keywords = ["proton", "ge-proton", "umu-proton", "version"]
 
 [[setting]]
+id = "virus_check"
+label = "Virus check (oysterAV)"
+keywords = ["virus", "malware", "oysterav", "clamav", "scan", "security", "threat"]
+
+[[setting]]
 id = "folders"
 label = "Folders new apps see"
 keywords = ["folders", "documents", "downloads", "files", "access", "sandbox"]
@@ -100,7 +105,7 @@ output = "json"
 timeout_ms = 8000
 watch = { files = ["~/.config/uqexec/config.json"] }
 
-# Which of Wine, umu-launcher, bubblewrap, xdg-dbus-proxy and icoutils are installed.
+# Which of Wine, umu-launcher, bubblewrap, xdg-dbus-proxy, icoutils and oysterAV are installed.
 [[command]]
 id = "doctor"
 argv = ["/usr/bin/uqexec", "doctor", "--json"]
@@ -114,7 +119,7 @@ id = "config-set"
 argv = ["/usr/bin/uqexec", "config"]
 output = "text"
 timeout_ms = 8000
-args = [{ name = "key", pattern = "^(runner|proton|folders|home|network|display|sound|gpu|input|portals|drives|camera|serial)$" }, { name = "value", pattern = "^(wine|proton|on|off|UMU-Proton|GE-Proton[A-Za-z0-9._-]{0,40}|(documents|download|pictures|music|videos|desktop|/[A-Za-z0-9 ._+@'()/-]{1,200})?(,(documents|download|pictures|music|videos|desktop|/[A-Za-z0-9 ._+@'()/-]{1,200}))*)$" }]
+args = [{ name = "key", pattern = "^(runner|proton|virus_check|folders|home|network|display|sound|gpu|input|portals|drives|camera|serial)$" }, { name = "value", pattern = "^(wine|proton|on|off|block|warn|UMU-Proton|GE-Proton[A-Za-z0-9._-]{0,40}|(documents|download|pictures|music|videos|desktop|/[A-Za-z0-9 ._+@'()/-]{1,200})?(,(documents|download|pictures|music|videos|desktop|/[A-Za-z0-9 ._+@'()/-]{1,200}))*)$" }]
 
 # Removes an app: its menu entries, icons and folder (to the trash).
 [[command]]

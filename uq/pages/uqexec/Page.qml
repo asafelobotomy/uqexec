@@ -182,6 +182,26 @@ SettingsPage {
         }
 
         SettingsCard {
+            title: "Virus check"
+            iconName: "security-high"
+            help: "oysterAV looks at every installer and program before Wine runs it, at what each install leaves, and at what an app adds before it starts again."
+
+            SettingRow {
+                settingId: "virus_check"
+                label: "When oysterAV finds a threat"
+                highlight: page.highlight
+                UqComboBox {
+                    model: Logic.AV_LABELS
+                    enabled: page.ready
+                    currentIndex: Math.max(0, Logic.indexOf(Logic.AV_MODES, page.value("virus_check") || "block"))
+                    onActivated: i => page.setKey("virus_check", Logic.AV_MODES[i])
+                }
+                HelpTip { tip: "Block also stops anything oysterAV couldn't check. A flagged app doesn't start and gets no new permission or certificate until it checks clean." }
+            }
+            Note { keys: ["virus_check"] }
+        }
+
+        SettingsCard {
             title: "Folders new apps see"
             iconName: "folder"
             help: "Everything else in your home folder stays hidden from Windows apps."

@@ -33,6 +33,8 @@ struct Perms {
 
     /// The switch names, in the order the window and `uqexec perms` show them.
     static QStringList switchNames();
+    /// Whether this gives anything `before` didn't: a switch turned on or a folder added.
+    bool grantsMoreThan(const Perms &before) const;
     bool flag(const QString &name) const;
     void setFlag(const QString &name, bool on);
 };
