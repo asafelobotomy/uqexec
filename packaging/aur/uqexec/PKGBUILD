@@ -13,7 +13,9 @@ license=('GPL-3.0-or-later' 'LGPL-2.1-or-later')
 depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'glibc' 'gcc-libs' 'hicolor-icon-theme'
          'wine' 'wine-mono' 'wine-gecko' 'bubblewrap' 'xdg-dbus-proxy' 'icoutils' 'glib2'
          # uqexec-tray, the tray bridge (KDE's xembed-sni-proxy, vendored)
-         'kwindowsystem' 'libx11' 'libxcb' 'libxtst' 'xcb-util' 'xcb-util-image' 'xcb-util-wm')
+         'kwindowsystem' 'libx11' 'libxcb' 'libxtst' 'xcb-util' 'xcb-util-image' 'xcb-util-wm'
+         # local HTTPS certificates some apps need (Lovense Connect), and trusting them
+         'openssl' 'p11-kit' 'polkit')
 makedepends=('cmake' 'ninja' 'qt6-tools')
 optdepends=('umu-launcher: run apps and games on Proton (multilib)'
             'qt6-wayland: run the window natively on Wayland'

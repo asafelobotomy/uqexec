@@ -73,6 +73,10 @@ public:
     Q_INVOKABLE QVariantMap app(const QString &id) const;
     Q_INVOKABLE void launch(const QString &id, int entry);
     Q_INVOKABLE void tool(const QString &id, const QString &tool);
+    /// The app's local HTTPS certificate (localcert.h): trusted by the system? Trust it or not
+    /// (asks for the password through pkexec, so it runs on its own).
+    Q_INVOKABLE bool certTrusted(const QString &id) const;
+    Q_INVOKABLE void trustCert(const QString &id, bool on);
     /// Each returns "" when it applied, else what went wrong.
     Q_INVOKABLE QString setPerm(const QString &id, const QString &assignment);
     Q_INVOKABLE QString set(const QString &id, const QString &key, const QString &value);

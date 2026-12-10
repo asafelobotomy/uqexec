@@ -3,6 +3,7 @@
 #include "config.h"
 #include "desktop.h"
 #include "paths.h"
+#include "localcert.h"
 #include "peinfo.h"
 
 #include <QCoreApplication>
@@ -184,6 +185,13 @@ void App::launch(const QString &id, int entry)
 void App::tool(const QString &id, const QString &tool)
 {
     startDetached({QStringLiteral("tool"), id, tool});
+}
+
+bool App::certTrusted(const QString &id) const { return isCertTrusted(id); }
+
+void App::trustCert(const QString &id, bool on)
+{
+    startDetached({QStringLiteral("trust"), id, on ? QStringLiteral("on") : QStringLiteral("off")});
 }
 
 QString App::setPerm(const QString &id, const QString &assignment)

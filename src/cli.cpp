@@ -1,4 +1,5 @@
 #include "cli.h"
+#include "localcert.h"
 #include "desktop.h"
 #include "apprecord.h"
 #include "clijson.h"
@@ -32,6 +33,7 @@ QString usage()
         "  uqexec set ID name|runner|proton|display VALUE\n"
         "  uqexec entry-add ID PATH [--name N]  add a program of the app to the menu\n"
         "  uqexec entry-remove ID N             take entry N out of the menu\n"
+        "  uqexec trust ID [on|off]             trust the app's local HTTPS certificate (Lovense Connect)\n"
         "  uqexec tool ID winecfg|regedit|taskmgr|explorer|cmd|uninstaller|kill\n"
         "  uqexec tool --prefix DIR winecfg|regedit|taskmgr|explorer|uninstaller|kill\n"
         "                                       the same for a Wine prefix uQexec didn't make\n"
@@ -46,7 +48,7 @@ bool isCliCommand(const QStringList &args)
     static const QStringList cmds = {
         QStringLiteral("install"), QStringLiteral("run"), QStringLiteral("launch"), QStringLiteral("list"),
         QStringLiteral("info"), QStringLiteral("perms"), QStringLiteral("set"), QStringLiteral("entry-add"),
-        QStringLiteral("entry-remove"), QStringLiteral("tool"), QStringLiteral("remove"), QStringLiteral("inspect"),
+        QStringLiteral("entry-remove"), QStringLiteral("tool"), QStringLiteral("trust"), QStringLiteral("remove"), QStringLiteral("inspect"),
         QStringLiteral("config"), QStringLiteral("doctor"), QStringLiteral("--help"), QStringLiteral("-h"),
         QStringLiteral("help"), QStringLiteral("--version")};
     return !args.isEmpty() && cmds.contains(args.first());
@@ -83,6 +85,9 @@ int launchApp(const QString &id, int entry, const QStringList &files, QTextStrea
         args.append(unixToWindows(app.prefix(), path));
         shared.append(path); // a file you open with the app is the app's to read and save
     }
+    // Certificates some apps make with Windows-only tools (Lovense Connect's local HTTPS).
+    if (QString ce; !prepareLocalCert(app, &ce))
+        qWarning("[UQEXEC-008] %s: can't make its local HTTPS certificate: %s", qPrintable(id), qPrintable(ce));
     Command cmd = programCommand(app, exe, args, en.workDir.isEmpty() ? QString() : windowsToUnix(app.prefix(), en.workDir));
     cmd.readWrite.append(shared);
     const int code = Session::runBlocking(app, cmd, QStringLiteral("run"), &e);

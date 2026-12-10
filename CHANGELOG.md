@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.8 — 2026-12-10
+
+- **Lovense Connect starts.** It makes a certificate for its local HTTPS server
+  (`https://127-0-0-1.lovense.club:30010`) with Windows PowerShell, which Wine doesn't have, and
+  closed with "Unable to prepare the local HTTPS certificate". It reuses the files of an earlier
+  run, though, so uQexec now makes them with openssl before each launch, and renews them 30 days
+  before they end or when your network addresses change. Locked down: the root may only vouch for
+  `*.lovense.club` and local or home-network IPs (name constraints, so even trusted it can't stand
+  in for any other site), and its private key stays in `~/.local/share/uqexec/certs/`, which no
+  sandbox sees, not even one with your whole home. Removing the app deletes the key.
+- **Trust in browsers and OBS** (app page, or `uqexec trust ID on|off`): adds that root to the
+  system trust store with `pkexec trust anchor`, so browsers, curl and Flatpak apps such as OBS
+  accept Connect's local HTTPS. Off until you ask.
+- Problem code UQEXEC-008 when the certificate can't be made.
+- New dependencies: openssl, p11-kit, polkit (all usually installed).
+
 ## 0.1.7 — 2026-12-10
 
 For uQportal's right-click menu (uQportal 0.18.0), which offers these on Windows programs and
