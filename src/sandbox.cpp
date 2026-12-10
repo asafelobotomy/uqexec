@@ -1,5 +1,8 @@
 #include "sandbox.h"
+#include "localcert.h"
 #include "paths.h"
+
+#include <algorithm>
 
 #include <QDir>
 #include <QFileInfo>
@@ -119,6 +122,12 @@ QStringList bwrapArgs(const AppRecord &app, const Host &host, const Command &cmd
                 b.bind(QStringLiteral("--bind"), path);
         }
     }
+    // Local HTTPS root keys (localcert.h) stay out of every sandbox, even one with the whole home.
+    if (host.exists(certsRoot()) && (p.home || std::any_of(p.folders.begin(), p.folders.end(), [](const QString &f) {
+            const QString path = resolveFolder(f);
+            return !path.isEmpty() && isInside(certsRoot(), path);
+        })))
+        b.add({QStringLiteral("--tmpfs"), certsRoot()});
     if (p.drives)
         b.bind(QStringLiteral("--bind"), QStringLiteral("/run/media"));
     for (const QString &rw : cmd.readWrite)

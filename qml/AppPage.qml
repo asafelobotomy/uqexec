@@ -126,6 +126,40 @@ ScrollView {
             onFailed: t => page.report(t)
         }
 
+        Label {
+            visible: page.app.localHttps === true
+            text: "Local HTTPS"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6
+        }
+        Label {
+            visible: page.app.localHttps === true
+            Layout.fillWidth: true
+            text: "uQexec made the certificate this app's local HTTPS server uses. It can only vouch for the app's own addresses (lovense.club and local IPs). Trust it so browsers and OBS on this computer can connect."
+            color: Theme.textMuted
+            wrapMode: Text.Wrap
+        }
+        RowLayout {
+            id: certRow
+            visible: page.app.localHttps === true
+            property bool trusted: false
+            function check() { certRow.trusted = visible && App.certTrusted(page.appId); }
+            Component.onCompleted: check()
+            onVisibleChanged: check()
+            Label { text: certRow.trusted ? "Trusted on this computer" : "Not trusted yet"; color: Theme.text }
+            PillButton {
+                iconName: certRow.trusted ? "close" : "check"
+                text: certRow.trusted ? "Stop trusting" : "Trust in browsers and OBS"
+                onClicked: { App.trustCert(page.appId, !certRow.trusted); certPoll.left = 30; certPoll.restart(); }
+            }
+            // The password prompt runs on its own: look again for a while after a click.
+            Timer {
+                id: certPoll
+                property int left: 0
+                interval: 2000
+                repeat: true
+                onTriggered: { certRow.check(); if (--left <= 0) stop(); }
+            }
+        }
+
         Label { text: "Windows tools"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
         Flow {
             Layout.fillWidth: true

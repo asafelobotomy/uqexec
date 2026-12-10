@@ -51,3 +51,10 @@ severity = "warn"
 title = "The tray bridge didn't start"
 means = "Windows apps draw their tray icons the old X11 way (XEmbed), and uQ's bar shows the newer kind. uQexec starts a small bridge, uqexec-tray, to turn one into the other; it could not start, so tray icons of Windows apps don't show."
 fix = "Check /usr/lib/uqexec/uqexec-tray exists and runs (reinstall uqexec if not). Run it in a terminal to see why it stops."
+
+[[code]]
+id = "UQEXEC-008"
+severity = "warn"
+title = "A Windows app's local HTTPS certificate couldn't be made"
+means = "Some Windows apps (Lovense Connect) make a certificate for their local HTTPS server with Windows-only tools. uQexec makes it for them with openssl before they start; this time it failed, so the app may close with a certificate error."
+fix = "Check openssl is installed (it is part of Arch's base) and that ~/.local/share/uqexec/certs can be written. The message after the code says what openssl answered."

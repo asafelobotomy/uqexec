@@ -1,4 +1,5 @@
 #include "installer.h"
+#include "localcert.h"
 #include "config.h"
 #include "desktop.h"
 #include "discover.h"
@@ -228,6 +229,9 @@ bool removeApp(const AppRecord &app, QString *error)
         return false;
     }
     removeDesktopFiles(app.id);
+    // Its local HTTPS root key (localcert.h) goes for good: nothing can sign with it again.
+    if (!app.id.isEmpty())
+        QDir(certDir(app.id)).removeRecursively();
     for (const Entry &e : app.entries)
         removeIcon(e.icon);
     // Only the app's own folder, which uQexec made, and to the trash so it can come back

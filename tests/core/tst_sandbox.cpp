@@ -1,6 +1,7 @@
 // The bubblewrap command line: what an app sees with each permission, and what it never sees.
 #include "paths.h"
 #include "runner.h"
+#include "localcert.h"
 #include "sandbox.h"
 
 #include <QTemporaryDir>
@@ -141,6 +142,8 @@ private slots:
         const QStringList argv = bwrapArgs(a, host(), Command{{QStringLiteral("true")}, {}, {}, {}, {}});
         QVERIFY(has(argv, {QStringLiteral("--bind"), QStringLiteral("/home/me"), QStringLiteral("/home/me")}));
         QVERIFY(!argv.contains(QStringLiteral("UQEXEC_OWN_HOME"))); // home is the real one
+        // uQexec's local HTTPS root keys are covered over (the test host says every path exists).
+        QVERIFY(has(argv, {QStringLiteral("--tmpfs"), certsRoot()}));
     }
 
     void runners()

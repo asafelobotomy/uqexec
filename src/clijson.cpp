@@ -2,6 +2,7 @@
 #include "config.h"
 #include "desktop.h"
 #include "installer.h"
+#include "localcert.h"
 #include "paths.h"
 #include "peinfo.h"
 #include "runner.h"
@@ -28,6 +29,7 @@ QJsonObject appJson(const AppRecord &app)
         folders.append(QJsonObject{{QStringLiteral("key"), f}, {QStringLiteral("label"), folderLabel(f)},
                                    {QStringLiteral("path"), resolveFolder(f)}});
     o.insert(QStringLiteral("folders"), folders);
+    o.insert(QStringLiteral("localHttps"), hasLocalCert(app.id));
     return o;
 }
 
@@ -151,6 +153,21 @@ int runInfoCli(const QString &cmd, const QStringList &rest, bool json, QTextStre
             return fail(QStringLiteral("tool is one of winecfg, regedit, taskmgr, explorer, cmd, uninstaller, kill"), 2);
         const int code = Session::runBlocking(app, toolCommand(app, rest.value(1)), QStringLiteral("tool"), &e);
         return code < 0 ? fail(e) : code;
+    }
+    if (cmd == QLatin1String("trust")) {
+        if (!loadApp(rest, &app, err))
+            return 2;
+        const QString v = rest.value(1);
+        if (!v.isEmpty() && v != QLatin1String("on") && v != QLatin1String("off"))
+            return fail(QStringLiteral("trust takes on or off"), 2);
+        if (!v.isEmpty() && !setCertTrusted(app.id, v == QLatin1String("on"), &e))
+            return fail(e);
+        const bool t = isCertTrusted(app.id);
+        if (json)
+            printJson(out, QJsonObject{{QStringLiteral("certificate"), hasLocalCert(app.id)}, {QStringLiteral("trusted"), t}});
+        else
+            out << (hasLocalCert(app.id) ? (t ? "trusted: " : "not trusted: ") : "no certificate: ") << certRootName(app.id) << Qt::endl;
+        return 0;
     }
     if (cmd == QLatin1String("remove")) {
         if (!loadApp(rest, &app, err))
