@@ -9,6 +9,7 @@
 #include <QFile>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QJsonObject>
 #include <QTest>
 
 using namespace uqexec;
@@ -117,6 +118,22 @@ private slots:
                                                    QStringLiteral("Wine Mono Windows Support")}));
         QCOMPARE(productName(QStringLiteral("7-Zip 24.09 (x64 edition)")), QStringLiteral("7-Zip"));
         QCOMPARE(productName(QStringLiteral("Notepad++ (64-bit x64)")), QStringLiteral("Notepad++"));
+        // A driver or runtime the installer brought along is not the app (Lovense Connect 1.9.11
+        // adds its dongle driver package first).
+        const QStringList added{QStringLiteral("Windows Driver Package - Nordic Semiconductor ASA Ports (01/01/2020 1.0)"),
+                                QStringLiteral("Microsoft Visual C++ 2015-2022 Redistributable (x64)"),
+                                QStringLiteral("Lovense Connect version 1.9.11")};
+        QCOMPARE(pickProductName(added, QStringLiteral("Lovense_Connect")), QStringLiteral("Lovense Connect"));
+        QCOMPARE(pickProductName(added.mid(0, 2), QStringLiteral("Lovense_Connect")), QString());
+        QCOMPARE(pickProductName({QStringLiteral("Foo 1.2"), QStringLiteral("Bar Studio 3.0")}, QStringLiteral("bar-setup")),
+                 QStringLiteral("Bar Studio"));
+        QCOMPARE(pickProductName({QStringLiteral("Foo 1.2")}, QStringLiteral("setup")), QStringLiteral("Foo"));
+        // Records from before 0.1.4 could hold a shortcut's closing NUL.
+        const Entry e = Entry::fromJson(QJsonObject{{QStringLiteral("exe"), QStringLiteral("C:\\a.exe")},
+                                                    {QStringLiteral("args"), QString(QChar(u'\0'))},
+                                                    {QStringLiteral("workdir"), QStringLiteral("C:\\a") + QChar(u'\0')}});
+        QCOMPARE(e.args, QString());
+        QCOMPARE(e.workDir, QStringLiteral("C:\\a"));
         QCOMPARE(productName(QStringLiteral("VLC media player 3.0.21")), QStringLiteral("VLC media player"));
         QCOMPARE(productName(QStringLiteral("Foo v2.1 x64")), QStringLiteral("Foo"));
         QCOMPARE(productName(QStringLiteral("2048")), QStringLiteral("2048"));

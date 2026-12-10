@@ -45,6 +45,9 @@ struct Command {
     // Runs a sandbox of its own inside (umu's Steam runtime, through pressure-vessel's bwrap),
     // which writes its uid map under /proc: /proc is bound writable instead of read-only.
     bool nestsSandbox = false;
+    // Output goes straight to the log file instead of a pipe uQexec reads (programs; installers
+    // keep the pipe so their lines reach the install card).
+    bool outputToLog = false;
 };
 
 /// ["bwrap", ...options..., "--", argv...] for `app` with its permissions.

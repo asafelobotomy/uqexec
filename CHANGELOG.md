@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.4 — 2026-12-10
+
+Found by installing Lovense Connect 1.9.11 (Electron, Inno Setup with a dongle driver package).
+
+- **Electron apps start.** A program's output now goes straight to its log file, and stdin is
+  /dev/null, instead of pipes: Electron's Node can't open a Unix pipe that Wine hands it as stdout
+  (`uv_pipe_open` EINVAL) and quit before showing a window. Installers keep the pipe.
+- **Shortcuts with a closing NUL** (some writers count it in the length) no longer leave `\0` in
+  an entry's arguments and working folder, which broke the launch ("Broken filename"). Records
+  saved by earlier versions are read without it.
+- **The app's name** comes from the Uninstall entry that is the app, not a driver, runtime or
+  redistributable the installer added first ("Windows Driver Package - Nordic Semiconductor ASA
+  Ports" became the name of Lovense Connect).
+
 ## 0.1.3 — 2026-12-09
 
 Windows apps work with the rest of the desktop.

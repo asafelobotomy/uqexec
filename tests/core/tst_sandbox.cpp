@@ -146,6 +146,8 @@ private slots:
         QVERIFY(!p.readWrite.isEmpty()); // umu's shared Proton and runtime
         // umu starts the Steam runtime in a bwrap of its own, which writes its uid map in /proc.
         QVERIFY(p.nestsSandbox);
+        QVERIFY(p.outputToLog);    // programs log to the file, not a pipe (Electron under Wine)
+        QVERIFY(!inst.outputToLog); // installers keep the pipe for the install card
         QVERIFY(has(bwrapArgs(a, host(), p), {QStringLiteral("--bind"), QStringLiteral("/proc"), QStringLiteral("/proc")}));
 
         a.runner = QStringLiteral("wine");

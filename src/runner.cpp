@@ -102,6 +102,7 @@ Command programCommand(const AppRecord &app, const QString &exe, const QStringLi
     c.cwd = workDir.isEmpty() ? QFileInfo(exe).path() : workDir;
     if (!isInside(exe, app.dir()))
         c.readOnly.append(QFileInfo(exe).path());
+    c.outputToLog = true;
     QStringList argv{QStringLiteral("wine"), exe};
     argv.append(args);
     return wrap(app, c, argv, true);

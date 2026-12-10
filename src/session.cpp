@@ -114,6 +114,17 @@ bool Session::start(const AppRecord &app, const Command &cmd, const QString &log
     const QStringList argv = bwrapArgs(app, host, cmd);
     if (!qEnvironmentVariableIsEmpty("UQEXEC_DEBUG"))
         m_log.write("# " + argv.join(u' ').toUtf8() + '\n');
+    // Nothing to read on stdin; a pipe there (QProcess's default) is one more handle Wine turns
+    // into a Windows pipe.
+    m_proc.setStandardInputFile(QProcess::nullDevice());
+    if (cmd.outputToLog) {
+        // Straight into the log file: Electron's Node can't open a Unix pipe that Wine hands it
+        // as stdout (uv_pipe_open EINVAL), so apps such as Lovense Connect die before a window.
+        m_log.close();
+        m_proc.setStandardOutputFile(m_log.fileName(), QIODevice::Append);
+    } else {
+        m_proc.setStandardOutputFile(QString());
+    }
     m_proc.start(argv.first(), argv.mid(1));
     if (!m_proc.waitForStarted(5000)) {
         const QString e = QStringLiteral("[UQEXEC-002] the sandbox (bwrap) did not start: %1").arg(m_proc.errorString());
