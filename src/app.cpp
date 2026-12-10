@@ -3,6 +3,7 @@
 #include "config.h"
 #include "desktop.h"
 #include "paths.h"
+#include "certstore.h"
 #include "localcert.h"
 #include "peinfo.h"
 
@@ -187,11 +188,22 @@ void App::tool(const QString &id, const QString &tool)
     startDetached({QStringLiteral("tool"), id, tool});
 }
 
-bool App::certTrusted(const QString &id) const { return isCertTrusted(id); }
-
-void App::trustCert(const QString &id, bool on)
+QVariantList App::certs(const QString &id) const
 {
-    startDetached({QStringLiteral("trust"), id, on ? QStringLiteral("on") : QStringLiteral("off")});
+    AppRecord a;
+    QVariantList out;
+    if (AppRecord::load(id, &a))
+        for (const CertEntry &c : appCerts(a))
+            out.append(certJson(c).toVariantMap());
+    return out;
+}
+
+void App::trustCert(const QString &id, const QString &thumbprint, bool on)
+{
+    QStringList args{QStringLiteral("trust"), id, on ? QStringLiteral("on") : QStringLiteral("off")};
+    if (!thumbprint.isEmpty())
+        args.append(thumbprint);
+    startDetached(args);
 }
 
 QString App::setPerm(const QString &id, const QString &assignment)

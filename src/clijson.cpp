@@ -3,6 +3,7 @@
 #include "desktop.h"
 #include "foreign.h"
 #include "installer.h"
+#include "certstore.h"
 #include "localcert.h"
 #include "paths.h"
 #include "peinfo.h"
@@ -30,8 +31,15 @@ QJsonObject appJson(const AppRecord &app)
         folders.append(QJsonObject{{QStringLiteral("key"), f}, {QStringLiteral("label"), folderLabel(f)},
                                    {QStringLiteral("path"), resolveFolder(f)}});
     o.insert(QStringLiteral("folders"), folders);
-    o.insert(QStringLiteral("localHttps"), hasLocalCert(app.id));
+    o.insert(QStringLiteral("localHttps"), !localRootFile(app.id).isEmpty());
     return o;
+}
+
+QJsonObject certJson(const CertEntry &c)
+{
+    return {{QStringLiteral("thumbprint"), c.thumbprint}, {QStringLiteral("name"), c.name}, {QStringLiteral("source"), c.source},
+            {QStringLiteral("recipe"), c.recipe}, {QStringLiteral("permitted"), QJsonArray::fromStringList(c.permitted)},
+            {QStringLiteral("broad"), c.broad}, {QStringLiteral("trusted"), c.trusted}};
 }
 
 QJsonObject doctorJson()
@@ -161,19 +169,27 @@ int runInfoCli(const QString &cmd, const QStringList &rest, bool json, QTextStre
         const int code = Session::runBlocking(app, toolCommand(app, rest.value(1)), QStringLiteral("tool"), &e);
         return code < 0 ? fail(e) : code;
     }
-    if (cmd == QLatin1String("trust")) {
+    if (cmd == QLatin1String("certs") || cmd == QLatin1String("trust")) {
         if (!loadApp(rest, &app, err))
             return 2;
-        const QString v = rest.value(1);
-        if (!v.isEmpty() && v != QLatin1String("on") && v != QLatin1String("off"))
-            return fail(QStringLiteral("trust takes on or off"), 2);
-        if (!v.isEmpty() && !setCertTrusted(app.id, v == QLatin1String("on"), &e))
-            return fail(e);
-        const bool t = isCertTrusted(app.id);
+        if (cmd == QLatin1String("trust")) {
+            const QString v = rest.value(1);
+            if (v != QLatin1String("on") && v != QLatin1String("off"))
+                return fail(QStringLiteral("trust takes on or off, and a certificate's thumbprint (uqexec certs ID) unless it's uQexec's own"), 2);
+            if (!setCertTrusted(app, rest.value(2), v == QLatin1String("on"), &e))
+                return fail(e);
+        }
+        QJsonArray list;
+        for (const CertEntry &c : appCerts(app)) {
+            if (json)
+                list.append(certJson(c));
+            else
+                out << (c.trusted ? "trusted      " : "not trusted  ") << c.thumbprint << "  " << c.name << "  ("
+                    << (c.source == QLatin1String("uqexec") ? QStringLiteral("made by uQexec for ") + c.recipe : QStringLiteral("added by the app"))
+                    << "; " << (c.broad ? QStringLiteral("could vouch for any website") : c.permitted.join(QStringLiteral(", "))) << ")" << Qt::endl;
+        }
         if (json)
-            printJson(out, QJsonObject{{QStringLiteral("certificate"), hasLocalCert(app.id)}, {QStringLiteral("trusted"), t}});
-        else
-            out << (hasLocalCert(app.id) ? (t ? "trusted: " : "not trusted: ") : "no certificate: ") << certRootName(app.id) << Qt::endl;
+            printJson(out, list);
         return 0;
     }
     if (cmd == QLatin1String("remove")) {

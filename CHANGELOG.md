@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.9 — 2026-12-10
+
+- **Certificate recipes.** The Lovense Connect fix is now a recipe, a small JSON file
+  (`/usr/share/uqexec/certs/lovense-connect.json`); your own go in `~/.config/uqexec/certs/`.
+  A recipe says which file shows the app is installed, where it keeps its certificate files, the
+  names it needs and each file's form (DER, PEM, PFX, passphrase, a JSON with the thumbprints).
+  Every recipe gets the same locks as before (name-constrained root, key outside every sandbox,
+  nothing trusted until you ask), and a recipe that could vouch for more than its own domains
+  (no domain, a bare `com`, a host outside them, files outside the app's folder) is refused.
+- **Certificates an app adds are noticed.** When a Windows app puts a root certificate in its own
+  Windows trust list (as local servers and proxies do), uQexec tells you once in a notification
+  and lists it on the app's page under Certificates, with what it can vouch for. Linux's own
+  roots, which Wine copies into every prefix, and Wine's built-in Microsoft roots don't count.
+  Trusting one on Linux is your choice; one that could vouch for any website asks again with a
+  plain warning. `uqexec certs ID` lists them, `uqexec trust ID on|off [THUMBPRINT]` trusts one.
+
 ## 0.1.8 — 2026-12-10
 
 - **Lovense Connect starts.** It makes a certificate for its local HTTPS server

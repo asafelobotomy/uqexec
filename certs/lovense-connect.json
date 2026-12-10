@@ -1,0 +1,29 @@
+{
+    "name": "Lovense Connect",
+    "about": "Lovense Connect 1.9+ serves https://127-0-0-1.lovense.club:30010 (wss 30110) for web pages and OBS browser sources. It makes its certificate with PowerShell's New-SelfSignedCertificate, and uses these files from an earlier run instead when they load (resources/app/dist/cert/machine-certificate.js, decision 'files').",
+    "detect": "AppData/Local/Lovense/Connect/resources/app/dist/cert/machine-certificate.js",
+    "dir": "AppData/Roaming/Lovense/LocalHttps",
+    "domains": ["lovense.club"],
+    "hostnames": ["127-0-0-1.lovense.club"],
+    "lan": true,
+    "lanHostname": "{ip}.lovense.club",
+    "leafSubject": "Lovense_Internal_Local_Server",
+    "files": {
+        "root-ca.cer": "root.der",
+        "connect-server.cer": "leaf.der",
+        "connect-server.pfx": "leaf.pfx",
+        "connect-server.passphrase": "passphrase",
+        "connect-server.json": {
+            "version": 5,
+            "hostname": "127-0-0-1.lovense.club",
+            "hostnames": "${hostnames}",
+            "ipAddresses": "${ips}",
+            "subject": "Lovense_Internal_Root_CA",
+            "thumbprint": "${rootThumbprint}",
+            "serverThumbprint": "${leafThumbprint}",
+            "createdAt": "${createdAt}",
+            "expiresAt": "${expiresAt}",
+            "supersedesThumbprint": ""
+        }
+    }
+}

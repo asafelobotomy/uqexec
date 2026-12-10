@@ -126,29 +126,56 @@ ScrollView {
             onFailed: t => page.report(t)
         }
 
-        Label {
-            visible: page.app.localHttps === true
-            text: "Local HTTPS"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6
-        }
-        Label {
-            visible: page.app.localHttps === true
-            Layout.fillWidth: true
-            text: "uQexec made the certificate this app's local HTTPS server uses. It can only vouch for the app's own addresses (lovense.club and local IPs). Trust it so browsers and OBS on this computer can connect."
-            color: Theme.textMuted
-            wrapMode: Text.Wrap
-        }
-        RowLayout {
-            id: certRow
-            visible: page.app.localHttps === true
-            property bool trusted: false
-            function check() { certRow.trusted = visible && App.certTrusted(page.appId); }
+        // Certificates the app could have Linux trust (certstore.h): the one uQexec made for its
+        // local HTTPS server, and roots the app added to its own Windows trust list.
+        ColumnLayout {
+            id: certs
+            property var list: []
+            function check() { certs.list = App.certs(page.appId); }
             Component.onCompleted: check()
-            onVisibleChanged: check()
-            Label { text: certRow.trusted ? "Trusted on this computer" : "Not trusted yet"; color: Theme.text }
-            PillButton {
-                iconName: certRow.trusted ? "close" : "check"
-                text: certRow.trusted ? "Stop trusting" : "Trust in browsers and OBS"
-                onClicked: { App.trustCert(page.appId, !certRow.trusted); certPoll.left = 30; certPoll.restart(); }
+            Connections { target: page; function onAppIdChanged() { certs.check(); } }
+            visible: list.length > 0
+            Layout.fillWidth: true
+            Layout.topMargin: 6
+            spacing: 8
+            Label { text: "Certificates"; color: Theme.text; font.weight: Font.DemiBold }
+            Label {
+                Layout.fillWidth: true
+                text: "Inside its sandbox the app trusts these. Linux apps (browsers, OBS) only do once you say so."
+                color: Theme.textMuted
+                wrapMode: Text.Wrap
+            }
+            Repeater {
+                model: certs.list
+                delegate: RowLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 2
+                        Label { text: modelData.name; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label {
+                            Layout.fillWidth: true
+                            text: Logic.certSummary(modelData)
+                            color: modelData.broad ? Theme.warning : Theme.textMuted
+                            font.pointSize: Theme.smallSize
+                            wrapMode: Text.Wrap
+                        }
+                    }
+                    PillButton {
+                        iconName: modelData.trusted ? "close" : "check"
+                        text: modelData.trusted ? "Stop trusting" : (modelData.broad ? "Trust anyway…" : "Trust in browsers and OBS")
+                        onClicked: {
+                            if (!modelData.trusted && modelData.broad) {
+                                broadConfirm.cert = modelData;
+                                broadConfirm.open();
+                            } else {
+                                page.trust(modelData.thumbprint, !modelData.trusted);
+                            }
+                        }
+                    }
+                }
             }
             // The password prompt runs on its own: look again for a while after a click.
             Timer {
@@ -156,7 +183,7 @@ ScrollView {
                 property int left: 0
                 interval: 2000
                 repeat: true
-                onTriggered: { certRow.check(); if (--left <= 0) stop(); }
+                onTriggered: { certs.check(); if (--left <= 0) stop(); }
             }
         }
 
@@ -188,6 +215,41 @@ ScrollView {
             Layout.bottomMargin: Theme.gapOut
             Item { Layout.fillWidth: true }
             PillButton { iconName: "trash"; text: "Remove " + (page.app.name || ""); onClicked: confirm.open() }
+        }
+    }
+
+    function trust(thumbprint, on) {
+        App.trustCert(page.appId, thumbprint, on);
+        certPoll.left = 30;
+        certPoll.restart();
+    }
+
+    Popup {
+        id: broadConfirm
+        property var cert: ({})
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        padding: 20
+        width: 460
+        background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
+        contentItem: ColumnLayout {
+            spacing: 12
+            Label { text: "Trust " + (broadConfirm.cert.name || "") + "?"; color: Theme.text; font.pointSize: Theme.headingSize * 0.8 }
+            Label {
+                Layout.fillWidth: true
+                text: "This certificate isn't limited to the app's own addresses: whoever holds its key could pretend to be any website, your bank included, to every app on this computer. Only trust it if you know why the app needs it."
+                color: Theme.textMuted
+                wrapMode: Text.Wrap
+            }
+            RowLayout {
+                Item { Layout.fillWidth: true }
+                PillButton { text: "Don't trust"; primary: true; onClicked: broadConfirm.close() }
+                PillButton {
+                    text: "Trust anyway"
+                    onClicked: { page.trust(broadConfirm.cert.thumbprint, true); broadConfirm.close(); }
+                }
+            }
         }
     }
 

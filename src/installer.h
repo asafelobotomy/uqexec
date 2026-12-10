@@ -57,6 +57,7 @@ private:
     InstallOptions m_opt;
     QSet<QString> m_before;
     QStringList m_namesBefore;
+    QStringList m_rootsBefore; // the prefix's Windows root certificates before the installer ran
     int m_step = 0;
     bool m_running = false;
 };

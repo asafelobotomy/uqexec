@@ -1,4 +1,5 @@
 #include "cli.h"
+#include "certstore.h"
 #include "localcert.h"
 #include "desktop.h"
 #include "apprecord.h"
@@ -33,7 +34,8 @@ QString usage()
         "  uqexec set ID name|runner|proton|display VALUE\n"
         "  uqexec entry-add ID PATH [--name N]  add a program of the app to the menu\n"
         "  uqexec entry-remove ID N             take entry N out of the menu\n"
-        "  uqexec trust ID [on|off]             trust the app's local HTTPS certificate (Lovense Connect)\n"
+        "  uqexec certs ID [--json]             certificates the app could have Linux trust\n"
+        "  uqexec trust ID on|off [THUMBPRINT]  trust one on Linux (none: the one uQexec made for it)\n"
         "  uqexec tool ID winecfg|regedit|taskmgr|explorer|cmd|uninstaller|kill\n"
         "  uqexec tool --prefix DIR winecfg|regedit|taskmgr|explorer|uninstaller|kill\n"
         "                                       the same for a Wine prefix uQexec didn't make\n"
@@ -48,7 +50,7 @@ bool isCliCommand(const QStringList &args)
     static const QStringList cmds = {
         QStringLiteral("install"), QStringLiteral("run"), QStringLiteral("launch"), QStringLiteral("list"),
         QStringLiteral("info"), QStringLiteral("perms"), QStringLiteral("set"), QStringLiteral("entry-add"),
-        QStringLiteral("entry-remove"), QStringLiteral("tool"), QStringLiteral("trust"), QStringLiteral("remove"), QStringLiteral("inspect"),
+        QStringLiteral("entry-remove"), QStringLiteral("tool"), QStringLiteral("trust"), QStringLiteral("certs"), QStringLiteral("remove"), QStringLiteral("inspect"),
         QStringLiteral("config"), QStringLiteral("doctor"), QStringLiteral("--help"), QStringLiteral("-h"),
         QStringLiteral("help"), QStringLiteral("--version")};
     return !args.isEmpty() && cmds.contains(args.first());
@@ -93,6 +95,7 @@ int launchApp(const QString &id, int entry, const QStringList &files, QTextStrea
     const int code = Session::runBlocking(app, cmd, QStringLiteral("run"), &e);
     if (code < 0 && !e.isEmpty())
         err << "uqexec: " << e << Qt::endl;
+    noticeNewRoots(app); // a root certificate the app added for itself (certstore.h)
     // Programs often register their file types on first run: pick them up for "Open with".
     QString de;
     if (!writeDesktopFiles(app, &de))

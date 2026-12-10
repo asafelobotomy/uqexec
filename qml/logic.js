@@ -66,3 +66,16 @@ function foldersLine(app, choices) {
 function isWindowsFile(url) {
     return /\.(exe|msi)$/i.test(String(url));
 }
+
+// What a certificate can vouch for, in a line (certstore.h's entries): who made it and its reach.
+// {source: "uqexec", recipe: "Lovense Connect", permitted: ["DNS:lovense.club", "IP:..."]} ->
+// "Made by uQexec for Lovense Connect · only lovense.club and local addresses · trusted".
+function certSummary(c) {
+    var who = c.source === "uqexec" ? "Made by uQexec for " + (c.recipe || "this app") : "Added by the app";
+    var names = (c.permitted || []).filter(function (p) { return p.indexOf("DNS:") === 0; })
+                                   .map(function (p) { return p.substring(4); });
+    var ips = (c.permitted || []).some(function (p) { return p.indexOf("IP:") === 0; });
+    var reach = c.broad ? "could vouch for any website"
+                        : "only " + names.join(", ") + (ips ? " and local addresses" : "");
+    return who + " · " + reach + " · " + (c.trusted ? "trusted on this computer" : "not trusted on Linux");
+}

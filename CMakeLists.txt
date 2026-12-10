@@ -30,6 +30,8 @@ add_library(uqexec_core STATIC
     src/desktop.cpp src/desktop.h
     src/filetypes.cpp src/filetypes.h
     src/localcert.cpp src/localcert.h
+    src/certrecipe.cpp src/certrecipe.h
+    src/certstore.cpp src/certstore.h
     src/discover.cpp src/discover.h
     src/installer.cpp src/installer.h
     src/cli.cpp src/cli.h
@@ -125,11 +127,13 @@ endif()
 # uQ: the Settings page and the problem codes (inert without uQ).
 install(DIRECTORY uq/pages/uqexec DESTINATION ${CMAKE_INSTALL_DATADIR}/uq/settings/pages)
 install(FILES uq/diag/uqexec.toml DESTINATION ${CMAKE_INSTALL_DATADIR}/uq/diag)
+# Certificate recipes (certrecipe.h)
+install(DIRECTORY certs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/uqexec/certs FILES_MATCHING PATTERN "*.json")
 
 if(UQEXEC_TESTS)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    foreach(t core sandbox files filetypes localcert)
+    foreach(t core sandbox files filetypes localcert certstore)
         add_executable(tst_${t} tests/core/tst_${t}.cpp)
         target_link_libraries(tst_${t} PRIVATE uqexec_core Qt6::Test)
         add_test(NAME ${t} COMMAND tst_${t})
