@@ -98,6 +98,13 @@ SettingsPage {
         Layout.fillWidth: true
     }
 
+    headerItems: [
+        QQC2.Button {
+            text: "Open uQexec"
+            onClicked: page.ctx.openApp(page.appId)
+        }
+    ]
+
     banners: [
         ErrorCard {
             visible: page.configError !== ""
@@ -118,11 +125,8 @@ SettingsPage {
             SettingRow {
                 settingId: "apps"
                 label: Logic.appCount(page.apps.length)
+                iconName: "application-x-ms-dos-executable"
                 highlight: page.highlight
-                QQC2.Button {
-                    text: "Open uQexec"
-                    onClicked: page.ctx.openApp(page.appId)
-                }
             }
             Repeater {
                 model: page.apps
@@ -130,6 +134,7 @@ SettingsPage {
                     required property var modelData
                     settingId: "app-" + modelData.id
                     label: modelData.name
+                    iconName: "application-x-executable"
                     help: modelData.line
                     highlight: page.highlight
                     QQC2.Button {
@@ -150,6 +155,7 @@ SettingsPage {
             SettingRow {
                 settingId: "runner"
                 label: "New apps run on"
+                iconName: "system-run"
                 highlight: page.highlight
                 UqComboBox {
                     model: Logic.RUNNER_LABELS
@@ -162,6 +168,7 @@ SettingsPage {
             SettingRow {
                 settingId: "proton"
                 label: "Proton version"
+                iconName: "applications-games"
                 highlight: page.highlight
                 QQC2.TextField {
                     id: proton
@@ -189,6 +196,7 @@ SettingsPage {
             SettingRow {
                 settingId: "virus_check"
                 label: "When oysterAV finds a threat"
+                iconName: "security-high"
                 highlight: page.highlight
                 UqComboBox {
                     model: Logic.AV_LABELS
@@ -209,6 +217,7 @@ SettingsPage {
             SettingRow {
                 settingId: "folders"
                 label: "Shown to new apps as drive Z:"
+                iconName: "drive-harddisk"
                 highlight: page.highlight
             }
             Repeater {
@@ -218,6 +227,7 @@ SettingsPage {
                     required property int index
                     settingId: "folder-" + modelData
                     label: Logic.FOLDER_LABELS[index]
+                    iconName: modelData === "desktop" ? "user-desktop" : "folder-" + modelData
                     highlight: page.highlight
                     value: Logic.folderList(page.value("folders")).indexOf(modelData) >= 0
                     enabled: page.ready
@@ -231,17 +241,18 @@ SettingsPage {
             title: "What new apps may use"
             iconName: "security-medium"
 
-            Toggle { key: "network"; label: "Internet and local network" }
-            Toggle { key: "sound"; label: "Sound" }
-            Toggle { key: "gpu"; label: "Graphics acceleration" }
-            Toggle { key: "input"; label: "Game controllers" }
-            Toggle { key: "portals"; label: "Desktop services (links, notifications)" }
-            Toggle { key: "drives"; label: "Removable drives" }
-            Toggle { key: "camera"; label: "Cameras" }
-            Toggle { key: "serial"; label: "USB serial devices" }
+            Toggle { key: "network"; label: "Internet and local network"; iconName: "network-wired" }
+            Toggle { key: "sound"; label: "Sound"; iconName: "audio-volume-high" }
+            Toggle { key: "gpu"; label: "Graphics acceleration"; iconName: "video-display" }
+            Toggle { key: "input"; label: "Game controllers"; iconName: "input-gaming" }
+            Toggle { key: "portals"; label: "Desktop services (links, notifications)"; iconName: "preferences-desktop-notification" }
+            Toggle { key: "drives"; label: "Removable drives"; iconName: "drive-removable-media" }
+            Toggle { key: "camera"; label: "Cameras"; iconName: "camera-web" }
+            Toggle { key: "serial"; label: "USB serial devices"; iconName: "drive-removable-media-usb" }
             Toggle {
                 key: "home"
                 label: "Whole home folder"
+                iconName: "user-home"
                 HelpTip { tip: "Lets apps read and change every file in your home folder, settings and keys included. Leave off unless an app needs it." }
             }
             Note { keys: Logic.SWITCHES }
@@ -254,6 +265,7 @@ SettingsPage {
             SettingRow {
                 settingId: "doctor"
                 label: page.doctor ? page.doctor.summary : "Checking…"
+                iconName: "dialog-information"
                 highlight: page.highlight
             }
         }
