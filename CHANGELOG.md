@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12 — 2026-12-11
+
+- **Settings page looks like uQ's own.** An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.
+
 ## 0.1.11 — 2026-12-10
 
 - A Windows game tells GameMode it is running: when its menu entry is in the Game category and
