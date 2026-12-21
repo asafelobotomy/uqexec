@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13 — 2026-12-21
+
+The window opens about 15% faster: file pickers and questions are built when you first open them, not at start.
+
 ## 0.1.12 — 2026-12-11
 
 - **Settings page looks like uQ's own.** An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.
