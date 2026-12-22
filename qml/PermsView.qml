@@ -11,8 +11,18 @@ ColumnLayout {
     id: view
     property var perms: ({})
     property var apply: function (assignment) { return ""; }
+    /// What a new install has, to mark what differs; null for one app's own permissions.
+    property var standard: null
     signal failed(string text)
+    /// Put the folders back to `standard`'s.
+    signal foldersBack()
     spacing: 10
+
+    component Mark: UqChangedMark {
+        on: Theme.tokens.highlightChanged !== false
+        accent: Theme.accent
+        radius: Theme.radius
+    }
 
     function change(assignment) {
         const e = view.apply(assignment);
@@ -20,7 +30,17 @@ ColumnLayout {
             view.failed(e);
     }
 
-    Label { text: "Folders it can see"; color: Theme.text; font.weight: Font.DemiBold }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 10
+        Label { Layout.fillWidth: true; text: "Folders it can see"; color: Theme.text; font.weight: Font.DemiBold }
+        Mark {
+            changed: view.standard !== null && (view.perms.folders || []).slice().sort().join() !== (view.standard.folders || []).slice().sort().join()
+            defaultText: view.standard ? (App.folderChoices.filter(c => view.standard.folders.indexOf(c.key) >= 0).map(c => c.label).join(", ") || "None") : ""
+            settingName: "Folders it can see"
+            onPutBack: view.foldersBack()
+        }
+    }
     Label {
         Layout.fillWidth: true
         visible: view.perms.home === true
@@ -101,6 +121,12 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
+            }
+            Mark {
+                changed: view.standard !== null && view.perms[modelData.key] !== view.standard[modelData.key]
+                defaultText: view.standard && view.standard[modelData.key] ? "On" : "Off"
+                settingName: modelData.label
+                onPutBack: view.change(modelData.key + "=" + (view.standard[modelData.key] ? "on" : "off"))
             }
             ThemedSwitch {
                 checked: view.perms[modelData.key] === true

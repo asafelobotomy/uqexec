@@ -11,13 +11,26 @@ ScrollView {
     clip: true
 
     function report(e) { if (e !== "") view.toast("Couldn't change it: " + e); }
-    readonly property var defaults: ({
-        folders: App.config.folderList || [],
-        home: App.config.home === "on", network: App.config.network === "on", display: App.config.display === "on",
-        sound: App.config.sound === "on", gpu: App.config.gpu === "on", input: App.config.input === "on",
-        portals: App.config.portals === "on", drives: App.config.drives === "on",
-        camera: App.config.camera === "on", serial: App.config.serial === "on"
-    })
+    function permsOf(c) {
+        return {
+            folders: c.folderList || [],
+            home: c.home === "on", network: c.network === "on", display: c.display === "on",
+            sound: c.sound === "on", gpu: c.gpu === "on", input: c.input === "on",
+            portals: c.portals === "on", drives: c.drives === "on",
+            camera: c.camera === "on", serial: c.serial === "on"
+        };
+    }
+    readonly property var defaults: permsOf(App.config)
+
+    /// Marks a setting that isn't at its default, and puts it back.
+    component Mark: UqChangedMark {
+        property string key
+        on: Theme.tokens.highlightChanged !== false
+        changed: String(App.config[key] ?? "") !== String(App.configDefaults[key] ?? "")
+        accent: Theme.accent
+        radius: Theme.radius
+        onPutBack: view.report(App.setConfig(key, App.configDefaults[key]))
+    }
 
     ColumnLayout {
         width: view.availableWidth - 2 * Theme.gapOut
@@ -26,13 +39,20 @@ ScrollView {
 
         Label { Layout.topMargin: Theme.gapOut; text: "Settings"; color: Theme.text; font.pointSize: Theme.headingSize }
         Label { text: "New apps run on"; color: Theme.text; font.weight: Font.DemiBold }
-        UqCombo {
-            Layout.preferredWidth: 280
-            model: ["Wine (best for apps)", "Proton (best for games)"]
-            currentIndex: App.config.runner === "proton" ? 1 : 0
-            onActivated: i => view.report(App.setConfig("runner", i === 1 ? "proton" : "wine"))
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+            UqCombo {
+                Layout.preferredWidth: 280
+                model: ["Wine (best for apps)", "Proton (best for games)"]
+                currentIndex: App.config.runner === "proton" ? 1 : 0
+                onActivated: i => view.report(App.setConfig("runner", i === 1 ? "proton" : "wine"))
+            }
+            Mark { key: "runner"; defaultText: "Wine (best for apps)"; settingName: "New apps run on" }
+            Item { Layout.fillWidth: true }
         }
         RowLayout {
+            Layout.fillWidth: true
             spacing: 10
             Label { text: "Proton for apps on Proton"; color: Theme.text }
             TextField {
@@ -42,6 +62,8 @@ ScrollView {
                 background: Rectangle { color: Theme.bg; radius: Theme.radiusControl; border.color: Theme.border }
                 onEditingFinished: view.report(App.setConfig("proton", text))
             }
+            Mark { key: "proton"; defaultText: App.configDefaults.proton; settingName: "Proton for apps on Proton" }
+            Item { Layout.fillWidth: true }
         }
         Label {
             Layout.fillWidth: true
@@ -52,11 +74,17 @@ ScrollView {
         }
 
         Label { text: "Virus check (oysterAV)"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
-        UqCombo {
-            Layout.preferredWidth: 360
-            model: ["Block threats and anything unchecked", "Warn only", "Off"]
-            currentIndex: App.config.virus_check === "warn" ? 1 : App.config.virus_check === "off" ? 2 : 0
-            onActivated: i => view.report(App.setConfig("virus_check", ["block", "warn", "off"][i]))
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+            UqCombo {
+                Layout.preferredWidth: 360
+                model: ["Block threats and anything unchecked", "Warn only", "Off"]
+                currentIndex: App.config.virus_check === "warn" ? 1 : App.config.virus_check === "off" ? 2 : 0
+                onActivated: i => view.report(App.setConfig("virus_check", ["block", "warn", "off"][i]))
+            }
+            Mark { key: "virus_check"; defaultText: "Block threats and anything unchecked"; settingName: "Virus check" }
+            Item { Layout.fillWidth: true }
         }
         Label {
             Layout.fillWidth: true
@@ -70,6 +98,8 @@ ScrollView {
         PermsView {
             Layout.fillWidth: true
             perms: view.defaults
+            standard: view.permsOf(App.configDefaults)
+            onFoldersBack: view.report(App.setConfig("folders", App.configDefaults.folders))
             apply: function (a) {
                 const eq = a.indexOf("=");
                 const key = a.substring(0, eq).replace(/[+-]$/, "");
