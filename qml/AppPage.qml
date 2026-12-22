@@ -157,6 +157,7 @@ UqScrollView {
                 visible: page.app.runner === "proton"
                 Layout.preferredWidth: 240
                 placeholderText: (App.config.proton || "UMU-Proton") + " (default)"
+                Accessible.name: "Proton version"
                 text: page.app.proton || ""
                 color: Theme.text
                 background: Rectangle { color: Theme.bg; radius: Theme.radiusControl; border.color: Theme.border }
