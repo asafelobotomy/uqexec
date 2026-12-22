@@ -91,7 +91,7 @@ bool Session::start(const AppRecord &app, const Command &cmd, const QString &log
         const QString e = QStringLiteral("[UQEXEC-001] %1 needs %2, which is not installed")
                               .arg(app.runner == QLatin1String("proton") ? QStringLiteral("Proton") : QStringLiteral("Wine"),
                                    missing.join(QStringLiteral(", ")));
-        qWarning("%s", qPrintable(e));
+        qWarning("%s", qPrintable(e)); // uq-diag: passed on
         if (error) *error = e.mid(e.indexOf(u']') + 2);
         return false;
     }
@@ -106,7 +106,7 @@ bool Session::start(const AppRecord &app, const Command &cmd, const QString &log
     m_log.close();
     m_log.setFileName(app.dir() + QStringLiteral("/logs/") + logName + QStringLiteral(".log"));
     if (!m_log.open(QIODevice::WriteOnly | QIODevice::Truncate))
-        qWarning("uqexec: can't write the log %s", qPrintable(m_log.fileName()));
+        qWarning("[UQEXEC-013] can't write the log %s", qPrintable(m_log.fileName()));
     m_log.write(QStringLiteral("# %1 %2\n").arg(QDateTime::currentDateTime().toString(Qt::ISODate),
                                                 cmd.argv.join(u' ')).toUtf8());
 
@@ -132,7 +132,7 @@ bool Session::start(const AppRecord &app, const Command &cmd, const QString &log
     m_proc.start(argv.first(), argv.mid(1));
     if (!m_proc.waitForStarted(5000)) {
         const QString e = QStringLiteral("[UQEXEC-002] the sandbox (bwrap) did not start: %1").arg(m_proc.errorString());
-        qWarning("%s", qPrintable(e));
+        qWarning("%s", qPrintable(e)); // uq-diag: passed on
         if (error) *error = e.mid(e.indexOf(u']') + 2);
         stopProxy();
         return false;

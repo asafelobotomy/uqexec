@@ -110,7 +110,7 @@ int launchApp(const QString &id, int entry, const QStringList &files, QTextStrea
     // Programs often register their file types on first run: pick them up for "Open with".
     QString de;
     if (!writeDesktopFiles(app, &de))
-        qWarning("uqexec: can't refresh the menu entries of %s: %s", qPrintable(id), qPrintable(de));
+        qWarning("[UQEXEC-012] can't refresh the menu entries of %s: %s", qPrintable(id), qPrintable(de));
     return code < 0 ? 1 : code;
 }
 
@@ -156,7 +156,7 @@ int runOnce(const QString &file, const QStringList &args, QTextStream &err, cons
     avAfterRun(app);
     // What it ran may have registered file types (a plug-in, a second program): pick them up.
     if (!inApp.isEmpty() && !writeDesktopFiles(app, &e))
-        qWarning("uqexec: can't refresh the menu entries of %s: %s", qPrintable(app.id), qPrintable(e));
+        qWarning("[UQEXEC-012] can't refresh the menu entries of %s: %s", qPrintable(app.id), qPrintable(e));
     return code < 0 ? 1 : code;
 }
 

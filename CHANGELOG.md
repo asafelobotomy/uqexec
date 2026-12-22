@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Every problem this app can report has a way out in uQ's Settings › Problems (uQ 0.3.110): a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
+- Trouble with a certificate, a Windows program's session or the command line now has a code and shows up in uQ's Settings › Problems.
+
 ## 0.1.13 — 2026-12-21
 
 The window opens about 15% faster: file pickers and questions are built when you first open them, not at start.

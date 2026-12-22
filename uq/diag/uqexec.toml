@@ -9,6 +9,8 @@ severity = "error"
 title = "Wine or Proton is not installed"
 means = "A Windows app couldn't start because the program it runs on is missing: Wine (package wine) for apps on Wine, or umu-launcher for apps on Proton. bubblewrap (package bubblewrap) is needed by both."
 fix = "Run `uqexec doctor` to see what is missing, then install it, e.g. `sudo pacman -S wine bubblewrap` or `sudo pacman -S umu-launcher`."
+page = "uqexec"
+command = "sudo pacman -S --needed wine bubblewrap"
 
 [[code]]
 id = "UQEXEC-002"
@@ -16,6 +18,8 @@ severity = "error"
 title = "The app's sandbox didn't start"
 means = "bubblewrap could not start the sandbox the app runs in, so the app didn't open. This usually means user namespaces are turned off on this system."
 fix = "Check `bwrap --ro-bind / / true` works in a terminal. If it says user namespaces are not allowed, enable them (kernel.unprivileged_userns_clone=1) or install bubblewrap-suid."
+page = "uqexec"
+command = "bwrap --ro-bind / / true"
 
 [[code]]
 id = "UQEXEC-003"
@@ -23,6 +27,9 @@ severity = "warn"
 title = "Installing a Windows program failed"
 means = "The installer could not run or set up the app's Windows folder. Nothing was added to the app menu, and the half-made app was moved to the trash."
 fix = "The logged line names the file and why. The installer's own output is in the trash copy's logs/install.log. Try again, or try the app on Proton: `uqexec install FILE --runner proton`."
+page = "uqexec"
+run = ["uqctl", "launch", "io.github.asafelobotomy.uqexec"]
+button = "Open uQexec"
 
 [[code]]
 id = "UQEXEC-004"
@@ -30,6 +37,9 @@ severity = "warn"
 title = "An installer left nothing to add to the menu"
 means = "The installer finished but made no Start Menu shortcut and no new program was found, so there was nothing to put in the app menu."
 fix = "If the program did install, add it by hand: `uqexec entry-add APP 'C:\\Program Files\\...\\program.exe'`."
+page = "uqexec"
+run = ["uqctl", "launch", "io.github.asafelobotomy.uqexec"]
+button = "Open uQexec"
 
 [[code]]
 id = "UQEXEC-005"
@@ -37,6 +47,8 @@ severity = "info"
 title = "An app ran without desktop services"
 means = "The filtered D-Bus proxy (xdg-dbus-proxy) didn't start, so the app ran without portals: links it opens and notifications don't reach the desktop. The app itself works."
 fix = "Install xdg-dbus-proxy (`sudo pacman -S xdg-dbus-proxy`)."
+page = "uqexec"
+command = "sudo pacman -S --needed xdg-dbus-proxy"
 
 [[code]]
 id = "UQEXEC-006"
@@ -44,6 +56,9 @@ severity = "warn"
 title = "A Windows app's program is gone"
 means = "A menu entry points at a program that is no longer in the app's Windows folder, usually because the app uninstalled or updated itself to a new place."
 fix = "Open uQexec, pick the app and use Add program to point the menu at the new program, or remove the old entry."
+page = "uqexec"
+run = ["uqctl", "launch", "io.github.asafelobotomy.uqexec"]
+button = "Open uQexec"
 
 [[code]]
 id = "UQEXEC-007"
@@ -51,6 +66,8 @@ severity = "warn"
 title = "The tray bridge didn't start"
 means = "Windows apps draw their tray icons the old X11 way (XEmbed), and uQ's bar shows the newer kind. uQexec starts a small bridge, uqexec-tray, to turn one into the other; it could not start, so tray icons of Windows apps don't show."
 fix = "Check /usr/lib/uqexec/uqexec-tray exists and runs (reinstall uqexec if not). Run it in a terminal to see why it stops."
+page = "uqexec"
+command = "bindleup"
 
 [[code]]
 id = "UQEXEC-008"
@@ -58,6 +75,8 @@ severity = "warn"
 title = "A Windows app's local HTTPS certificate couldn't be made"
 means = "Some Windows apps (Lovense Connect) make a certificate for their local HTTPS server with Windows-only tools. uQexec makes it for them with openssl before they start; this time it failed, so the app may close with a certificate error."
 fix = "Check openssl is installed (it is part of Arch's base) and that ~/.local/share/uqexec/certs can be written. The message after the code says what openssl answered."
+page = "uqexec"
+command = "sudo chown -R \"$USER\": ~/.local/share/uqexec"
 
 [[code]]
 id = "UQEXEC-009"
@@ -65,6 +84,9 @@ severity = "error"
 title = "oysterAV found a threat in a Windows program"
 means = "uQexec has oysterAV look at every installer and program before Wine runs it, at what an install leaves, and at the files an app adds or changes. oysterAV flagged one. With Virus check on Block (the default) the step was stopped: the installer didn't run, nothing reached the menu, or the app won't start and gets no new permission or certificate until it checks clean."
 fix = "The message names the threat and the file. Quarantine the file in oysterAV (Quarantine tab, or `oyst-cli quarantine add PATH --confirm`), then use Check again on the app's page in uQexec (`uqexec check ID --all`), or remove the app."
+page = "uqexec"
+run = ["uqctl", "launch", "io.github.asafelobotomy.OysterAV"]
+button = "Open oysterAV"
 
 [[code]]
 id = "UQEXEC-010"
@@ -72,3 +94,33 @@ severity = "warn"
 title = "oysterAV couldn't check a Windows program"
 means = "uQexec asked oysterAV to look at a Windows program or at files an app changed, and it gave no clean answer: it isn't installed, ClamAV is missing, its database is out of date, or it stayed busy for five minutes. With Virus check on Block (the default) the step was stopped, because nothing unchecked gets in."
 fix = "The message after the code says what oysterAV answered. Install oysterAV (AUR: oysterav) and finish its first-run setup, or run `oyst-cli scan PATH --ndjson` to see the error. To let unchecked programs through, set Virus check to Warn in uQexec's settings (`uqexec config virus_check warn`)."
+page = "uqexec"
+run = ["uqctl", "launch", "io.github.asafelobotomy.OysterAV"]
+button = "Open oysterAV"
+
+[[code]]
+id = "UQEXEC-011"
+severity = "warn"
+title = "A certificate recipe was ignored"
+means = "A file that tells uQexec how to make an app's local certificate has a mistake in it, so apps that need it may not connect."
+fix = "The message names the file and the mistake. If it is one of yours, correct it; otherwise reinstall uqexec."
+page = "uqexec"
+command = "bindleup"
+
+[[code]]
+id = "UQEXEC-012"
+severity = "warn"
+title = "A Windows app's menu entries are out of date"
+means = "The app ran, but uQexec couldn't update its entries in the app menu and Open with."
+fix = "Check that ~/.local/share/applications belongs to you and the disk isn't full, then start the app again."
+page = "uqexec"
+command = "sudo chown -R \"$USER\": ~/.local/share/applications"
+
+[[code]]
+id = "UQEXEC-013"
+severity = "warn"
+title = "A Windows app's log couldn't be saved"
+means = "The app runs, but what it says is not kept, so a problem with it is harder to find."
+fix = "Check that the disk isn't full and that the file in the message belongs to you."
+page = "uqexec"
+command = "sudo chown -R \"$USER\": ~/.local/share/uqexec"
