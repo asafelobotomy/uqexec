@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import Uqexec
 
 // uQexec's own settings: what new apps start with, and whether everything it needs is installed.
-ScrollView {
+UqScrollView {
     id: view
     signal toast(string text)
     contentWidth: availableWidth

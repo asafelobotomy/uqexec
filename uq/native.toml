@@ -1,11 +1,11 @@
 # uQ kits this repo vendors unchanged (uQ's native/README.md). CI: scripts/check-uq-native.sh
 
 [uq-consts]
-version = "1.2.0"
+version = "1.3.0"
 files = ["qml/UqThemeBase.qml", "qml/UqPick.qml"]
 
 [uq-theme]
-version = "1.3.0"
+version = "1.4.0"
 files = ["src/uqtheme.h", "src/uqtheme.cpp"]
 
 [uq-diag]
@@ -35,8 +35,8 @@ version = "1.0.0"
 files = ["qml/UqCopy.qml", "qml/UqErrorLine.qml"]
 
 [uq-qml]
-version = "1.0.0"
-files = ["qml/UqMenuItem.qml", "qml/UqCombo.qml", "qml/IconButton.qml", "qml/PillButton.qml", "qml/ThemedSwitch.qml", "qml/Toast.qml"]
+version = "1.1.0"
+files = ["qml/UqMenuItem.qml", "qml/UqCombo.qml", "qml/IconButton.qml", "qml/PillButton.qml", "qml/ThemedSwitch.qml", "qml/Toast.qml", "qml/UqScrollBar.qml", "qml/UqScrollView.qml"]
 
 [uq-handoff]
 version = "1.0.0"

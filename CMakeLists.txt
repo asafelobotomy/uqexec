@@ -77,6 +77,8 @@ qt_add_qml_module(uqexec
         qml/UqCombo.qml
         qml/UqChangedMark.qml
         qml/UqMenuItem.qml
+        qml/UqScrollBar.qml
+        qml/UqScrollView.qml
         qml/UqThemeBase.qml
         qml/UqPick.qml
         qml/UqCopy.qml

@@ -7,7 +7,7 @@ import "logic.js" as Logic
 
 // One Windows app: its programs in the menu, what it runs on, its sandbox, Windows' own tools,
 // and removing it.
-ScrollView {
+UqScrollView {
     id: page
     property string appId
     // Read again whenever the list is (a check or a trust that ran on its own ended).
