@@ -15,11 +15,15 @@ UqScrollView {
     signal toast(string text)
     signal removed()
     contentWidth: availableWidth
+    // Said here because the dialogs below are items too: a ScrollView works its height out itself
+    // only while it holds one item, and the page couldn't scroll.
+    contentHeight: body.implicitHeight
     clip: true
 
     function report(e) { if (e !== "") page.toast("Couldn't change it: " + e); }
 
     ColumnLayout {
+        id: body
         width: page.availableWidth - 2 * Theme.gapOut
         x: Theme.gapOut
         spacing: 14
