@@ -104,7 +104,7 @@ QList<CertRecipe> loadRecipes()
                 continue;
             const CertRecipe r = CertRecipe::fromJson(QJsonDocument::fromJson(f.readAll()).object(), fi.filePath());
             if (const QString p = r.problem(); !p.isEmpty()) {
-                qWarning("uqexec: certificate recipe %s skipped: %s", qPrintable(fi.filePath()), qPrintable(p));
+                qWarning("[UQEXEC-011] certificate recipe %s skipped: %s", qPrintable(fi.filePath()), qPrintable(p));
                 continue;
             }
             byName.insert(fi.fileName(), r);
