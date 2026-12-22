@@ -25,6 +25,7 @@ Popup {
         spacing: 12
         Label {
             Layout.fillWidth: true
+            textFormat: Text.PlainText
             text: !dlg.file.windows ? "Not a Windows program"
                 : dlg.file.installer ? "Install " + dlg.file.name + "?" : "Open " + dlg.file.name
             color: Theme.text
@@ -33,6 +34,7 @@ Popup {
         }
         Label {
             Layout.fillWidth: true
+            textFormat: Text.PlainText
             text: !dlg.file.windows ? dlg.file.file + " isn't a Windows program or installer, so uQexec can't run it."
                 : dlg.file.installer
                     ? dlg.file.file + " is an installer. uQexec runs it in a new sandbox of its own, then adds what it installs to your app menu."
@@ -43,7 +45,7 @@ Popup {
         RowLayout {
             visible: dlg.file.windows === true
             Layout.fillWidth: true
-            Label { text: "Run it on"; color: Theme.text }
+            Label { textFormat: Text.PlainText; text: "Run it on"; color: Theme.text }
             UqCombo {
                 id: runnerBox
                 Layout.preferredWidth: 220
