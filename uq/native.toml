@@ -5,7 +5,7 @@ version = "1.2.0"
 files = ["qml/UqThemeBase.qml", "qml/UqPick.qml"]
 
 [uq-theme]
-version = "1.2.0"
+version = "1.3.0"
 files = ["src/uqtheme.h", "src/uqtheme.cpp"]
 
 [uq-diag]
@@ -19,7 +19,7 @@ version = "1.0.1"
 files = ["scripts/check-loc.sh"]
 
 [uq-page]
-version = "1.0.0"
+version = "1.1.0"
 files = ["uq/pages/uqexec/uq-page.js"]
 
 [uq-pagetest]
@@ -49,3 +49,7 @@ files = ["scripts/aur-files.sh"]
 [uq-speed]
 version = "1.0.0"
 files = ["scripts/check-uq-speed.py"]
+
+[uq-changed]
+version = "1.0.0"
+files = ["qml/UqChangedMark.qml"]

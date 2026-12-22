@@ -251,8 +251,14 @@ int runInfoCli(const QString &cmd, const QStringList &rest, bool json, QTextStre
         QJsonObject o;
         for (const QString &k : Config::keys())
             o.insert(k, c.get(k));
-        if (json)
+        if (json) {
+            // What a new install has, so the Settings page can mark what was changed.
+            QJsonObject defaults;
+            for (const QString &k : Config::keys())
+                defaults.insert(k, Config().get(k));
+            o.insert(QStringLiteral("defaults"), defaults);
             printJson(out, o);
+        }
         else
             for (const QString &k : Config::keys())
                 out << k << " = " << c.get(k) << Qt::endl;
