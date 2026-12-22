@@ -82,7 +82,7 @@ ScrollView {
                 RowLayout {
                     spacing: 6
                     PillButton { iconName: "check"; text: avPoll.running ? "Checking…" : "Check again"; primary: true; enabled: !avPoll.running; onClicked: page.checkAgain() }
-                    PillButton { iconName: "trash"; text: "Remove " + (page.app.name || ""); onClicked: confirm.open() }
+                    PillButton { iconName: "trash"; text: "Remove " + (page.app.name || ""); onClicked: confirm.get().open() }
                 }
             }
         }
@@ -126,7 +126,7 @@ ScrollView {
         PillButton {
             iconName: "plus"
             text: "Add a program from its C: drive"
-            onClicked: programDialog.open()
+            onClicked: programDialog.get().open()
         }
 
         Label { text: "Runs on"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
@@ -210,8 +210,9 @@ ScrollView {
                         text: modelData.trusted ? "Stop trusting" : (modelData.broad ? "Trust anyway…" : "Trust in browsers and OBS")
                         onClicked: {
                             if (!modelData.trusted && modelData.broad) {
-                                broadConfirm.cert = modelData;
-                                broadConfirm.open();
+                                const ask = broadConfirm.get();
+                                ask.cert = modelData;
+                                ask.open();
                             } else {
                                 page.trust(modelData.thumbprint, !modelData.trusted);
                             }
@@ -256,7 +257,7 @@ ScrollView {
             Layout.topMargin: 10
             Layout.bottomMargin: Theme.gapOut
             Item { Layout.fillWidth: true }
-            PillButton { iconName: "trash"; text: "Remove " + (page.app.name || ""); onClicked: confirm.open() }
+            PillButton { iconName: "trash"; text: "Remove " + (page.app.name || ""); onClicked: confirm.get().open() }
         }
     }
 
@@ -287,70 +288,78 @@ ScrollView {
         certPoll.restart();
     }
 
-    Popup {
+    Lazy {
         id: broadConfirm
-        property var cert: ({})
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        modal: true
-        padding: 20
-        width: 460
-        background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
-        contentItem: ColumnLayout {
-            spacing: 12
-            Label { text: "Trust " + (broadConfirm.cert.name || "") + "?"; color: Theme.text; font.pointSize: Theme.headingSize * 0.8 }
-            Label {
-                Layout.fillWidth: true
-                text: "This certificate isn't limited to the app's own addresses: whoever holds its key could pretend to be any website, your bank included, to every app on this computer. Only trust it if you know why the app needs it."
-                color: Theme.textMuted
-                wrapMode: Text.Wrap
-            }
-            RowLayout {
-                Item { Layout.fillWidth: true }
-                PillButton { text: "Don't trust"; primary: true; onClicked: broadConfirm.close() }
-                PillButton {
-                    text: "Trust anyway"
-                    onClicked: { page.trust(broadConfirm.cert.thumbprint, true); broadConfirm.close(); }
+        Popup {
+            id: broadBox
+            property var cert: ({})
+            parent: Overlay.overlay
+            anchors.centerIn: parent
+            modal: true
+            padding: 20
+            width: 460
+            background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
+            contentItem: ColumnLayout {
+                spacing: 12
+                Label { text: "Trust " + (broadBox.cert.name || "") + "?"; color: Theme.text; font.pointSize: Theme.headingSize * 0.8 }
+                Label {
+                    Layout.fillWidth: true
+                    text: "This certificate isn't limited to the app's own addresses: whoever holds its key could pretend to be any website, your bank included, to every app on this computer. Only trust it if you know why the app needs it."
+                    color: Theme.textMuted
+                    wrapMode: Text.Wrap
+                }
+                RowLayout {
+                    Item { Layout.fillWidth: true }
+                    PillButton { text: "Don't trust"; primary: true; onClicked: broadBox.close() }
+                    PillButton {
+                        text: "Trust anyway"
+                        onClicked: { page.trust(broadBox.cert.thumbprint, true); broadBox.close(); }
+                    }
                 }
             }
         }
     }
 
-    FileDialog {
+    Lazy {
         id: programDialog
-        title: "Pick a program of " + (page.app.name || "")
-        currentFolder: App.driveUrl(page.appId)
-        nameFilters: ["Programs (*.exe *.EXE)"]
-        onAccepted: page.report(App.addProgram(page.appId, selectedFile))
+        FileDialog {
+            title: "Pick a program of " + (page.app.name || "")
+            currentFolder: App.driveUrl(page.appId)
+            nameFilters: ["Programs (*.exe *.EXE)"]
+            onAccepted: page.report(App.addProgram(page.appId, selectedFile))
+        }
     }
 
-    Popup {
+    Lazy {
         id: confirm
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        modal: true
-        padding: 20
-        width: 440
-        background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
-        contentItem: ColumnLayout {
-            spacing: 12
-            Label { text: "Remove " + (page.app.name || "") + "?"; color: Theme.text; font.pointSize: Theme.headingSize * 0.8 }
-            Label {
-                Layout.fillWidth: true
-                text: "Its menu entries go, and its folder (the Windows programs and anything saved inside them) moves to the trash. Files in your own folders stay."
-                color: Theme.textMuted
-                wrapMode: Text.Wrap
-            }
-            RowLayout {
-                Item { Layout.fillWidth: true }
-                PillButton { text: "Keep it"; onClicked: confirm.close() }
-                PillButton {
-                    primary: true
-                    text: "Remove"
-                    onClicked: {
-                        const e = App.remove(page.appId);
-                        confirm.close();
-                        if (e !== "") page.report(e); else page.removed();
+        Popup {
+            id: confirmBox
+            parent: Overlay.overlay
+            anchors.centerIn: parent
+            modal: true
+            padding: 20
+            width: 440
+            background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
+            contentItem: ColumnLayout {
+                spacing: 12
+                Label { text: "Remove " + (page.app.name || "") + "?"; color: Theme.text; font.pointSize: Theme.headingSize * 0.8 }
+                Label {
+                    Layout.fillWidth: true
+                    text: "Its menu entries go, and its folder (the Windows programs and anything saved inside them) moves to the trash. Files in your own folders stay."
+                    color: Theme.textMuted
+                    wrapMode: Text.Wrap
+                }
+                RowLayout {
+                    Item { Layout.fillWidth: true }
+                    PillButton { text: "Keep it"; onClicked: confirmBox.close() }
+                    PillButton {
+                        primary: true
+                        text: "Remove"
+                        onClicked: {
+                            const e = App.remove(page.appId);
+                            confirmBox.close();
+                            if (e !== "") page.report(e); else page.removed();
+                        }
                     }
                 }
             }

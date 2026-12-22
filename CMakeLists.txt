@@ -60,6 +60,7 @@ qt_add_qml_module(uqexec
     URI Uqexec
     VERSION 1.0
     QML_FILES
+        qml/Lazy.qml
         qml/Main.qml
         qml/Theme.qml
         qml/AppList.qml

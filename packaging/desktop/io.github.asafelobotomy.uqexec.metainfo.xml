@@ -15,6 +15,9 @@
   <developer id="io.github.asafelobotomy"><name>asafelobotomy</name></developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.13" date="2026-12-21">
+      <description><p>The window opens faster.</p></description>
+    </release>
     <release version="0.1.12" date="2026-12-11"/>
     <release version="0.1.11" date="2026-12-10"/>
     <release version="0.1.10" date="2026-12-10"/>

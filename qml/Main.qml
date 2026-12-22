@@ -39,7 +39,7 @@ ApplicationWindow {
     property string currentId: App.startApp !== "" ? App.startApp : (App.apps.length ? App.apps[0].id : "")
     property bool settingsOpen: false
 
-    function pickFile() { fileDialog.open(); }
+    function pickFile() { fileDialog.get().open(); }
     function say(text) { toast.show(text); }
 
     Connections {
@@ -100,14 +100,26 @@ ApplicationWindow {
         }
     }
 
-    FileDialog {
+    Lazy {
         id: fileDialog
-        title: "Install a Windows program"
-        nameFilters: ["Windows programs and installers (*.exe *.msi *.EXE *.MSI)", "All files (*)"]
-        onAccepted: App.setPending(selectedFile)
+        FileDialog {
+            title: "Install a Windows program"
+            nameFilters: ["Windows programs and installers (*.exe *.msi *.EXE *.MSI)", "All files (*)"]
+            onAccepted: App.setPending(selectedFile)
+        }
     }
 
-    OpenDialog { id: openDialog }
-    InstallCard { id: installCard }
+    Lazy {
+        id: openDialog
+        readonly property bool needed: App.pending.path !== undefined
+        onNeededChanged: if (needed) get()
+        OpenDialog {}
+    }
+    Lazy {
+        id: installCard
+        readonly property bool needed: App.installStep !== ""
+        onNeededChanged: if (needed) get()
+        InstallCard {}
+    }
     Toast { id: toast }
 }
