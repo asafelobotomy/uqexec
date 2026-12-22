@@ -57,6 +57,7 @@ UqScrollView {
             Label { text: "Proton for apps on Proton"; color: Theme.text }
             TextField {
                 Layout.preferredWidth: 220
+                Accessible.name: "Proton for apps on Proton"
                 text: App.config.proton || ""
                 color: Theme.text
                 background: Rectangle { color: Theme.bg; radius: Theme.radiusControl; border.color: Theme.border }
