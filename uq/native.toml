@@ -15,7 +15,7 @@ codes = "uq/diag/uqexec.toml"
 sources = ["src", "qml"]
 
 [uq-loc]
-version = "1.0.0"
+version = "1.0.1"
 files = ["scripts/check-loc.sh"]
 
 [uq-page]
@@ -45,3 +45,7 @@ files = ["src/uqhandoff.h", "src/uqhandoff.cpp"]
 [uq-aur]
 version = "1.0.0"
 files = ["scripts/aur-files.sh"]
+
+[uq-speed]
+version = "1.0.0"
+files = ["scripts/check-uq-speed.py"]
