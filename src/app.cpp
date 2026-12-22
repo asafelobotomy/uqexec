@@ -83,15 +83,18 @@ void App::refresh()
     emit appsChanged();
 }
 
-QVariantMap App::config() const
+static QVariantMap configMap(const Config &c)
 {
-    const Config c = Config::load();
     QVariantMap m;
     for (const QString &k : Config::keys())
         m.insert(k, c.get(k));
     m.insert(QStringLiteral("folderList"), c.perms.folders);
     return m;
 }
+
+QVariantMap App::config() const { return configMap(Config::load()); }
+
+QVariantMap App::configDefaults() const { return configMap(Config()); }
 
 QVariantMap App::doctor() const { return doctorJson().toVariantMap(); }
 

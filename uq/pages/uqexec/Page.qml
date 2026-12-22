@@ -14,6 +14,8 @@ SettingsPage {
     property string highlight
     /// What the last reads said: null until the first answer.
     property var config: null
+    /// The rows that aren't at their default: Settings marks them and puts one back.
+    readonly property var changedSettings: Logic.changed(page.config)
     property string configError: ""
     property var apps: []
     property var doctor: null
@@ -50,6 +52,11 @@ SettingsPage {
             if (!page.dead)
                 page.doctor = Logic.parseDoctor(r);
         });
+    }
+
+    function resetSetting(settingId) {
+        const [key, value] = Logic.resetArgs(page.config, settingId);
+        page.setKey(key, value);
     }
 
     function value(key) {

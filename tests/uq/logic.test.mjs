@@ -108,3 +108,15 @@ test("failure, notes and indexOf", () => {
   assert.equal(L.indexOf(L.RUNNERS, "proton"), 1);
   assert.equal(L.indexOf(L.RUNNERS, undefined), 0);
 });
+
+test("changed names the default of each row, and resetArgs puts it back", () => {
+  const defaults = { runner: "wine", virus_check: "block", folders: "documents,download", network: "on", camera: "off", open_installer: "ask" };
+  const now = { runner: "proton", virus_check: "off", folders: "documents,music", network: "off", camera: "off", open_installer: "install", defaults };
+  assert.deepEqual({ ...L.changed(now) }, { runner: "Wine (best for apps)", virus_check: "Block threats and anything unchecked",
+                                            network: "On", "folder-download": "On", "folder-music": "Off" });
+  assert.deepEqual([...L.resetArgs(now, "network")], ["network", "on"]);
+  assert.deepEqual([...L.resetArgs(now, "folder-music")], ["folders", "documents"]);
+  assert.deepEqual([...L.resetArgs(now, "folder-download")], ["folders", "documents,music,download"]);
+  assert.deepEqual({ ...L.changed(null) }, {});
+  assert.deepEqual({ ...L.changed({ runner: "proton" }) }, {});
+});

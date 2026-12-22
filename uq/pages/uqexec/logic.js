@@ -83,3 +83,30 @@ function noteFor(notes, key, result) {
 function appCount(n) {
     return n === 0 ? "No Windows apps yet." : UqPage.plural(n, "app", "apps");
 }
+
+/// The rows that aren't at their default, {settingId: the default in words}, from `config
+/// --json` (its `defaults`; none from an older uQexec): Settings marks them. Each shared folder
+/// has a row of its own, `folder-<name>`.
+function changed(config) {
+    const defaults = config && config.defaults;
+    const out = UqPage.changedFrom(UqPage.asSettings(config, defaults),
+                                   { runner: [RUNNERS, RUNNER_LABELS], virus_check: [AV_MODES, AV_LABELS] });
+    delete out.open_installer;
+    delete out.folders;
+    delete out.display;
+    if (defaults) {
+        const now = folderList(config.folders), normal = folderList(defaults.folders);
+        for (const f of FOLDERS)
+            if (now.indexOf(f) !== normal.indexOf(f) && (now.indexOf(f) < 0 || normal.indexOf(f) < 0))
+                out["folder-" + f] = normal.indexOf(f) >= 0 ? "On" : "Off";
+    }
+    return out;
+}
+
+/// What puts the row `id` back: the key and value `config` takes.
+function resetArgs(config, id) {
+    const m = /^folder-(.+)$/.exec(id);
+    if (!m)
+        return [id, String(config.defaults[id])];
+    return ["folders", toggledFolders(config.folders, m[1], folderList(config.defaults.folders).indexOf(m[1]) >= 0)];
+}

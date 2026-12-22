@@ -25,6 +25,8 @@ class App : public QObject
     Q_PROPERTY(uqtheme::Watcher *theme READ theme CONSTANT)
     Q_PROPERTY(QVariantList apps READ apps NOTIFY appsChanged)
     Q_PROPERTY(QVariantMap config READ config NOTIFY configChanged)
+    /// The same for a new install: the settings mark what differs.
+    Q_PROPERTY(QVariantMap configDefaults READ configDefaults CONSTANT)
     Q_PROPERTY(QVariantMap doctor READ doctor NOTIFY configChanged)
     Q_PROPERTY(QVariantList folderChoices READ folderChoices CONSTANT)
     Q_PROPERTY(QString version READ version CONSTANT)
@@ -48,6 +50,7 @@ public:
     uqtheme::Watcher *theme() { return &m_theme; }
     QVariantList apps() const { return m_apps; }
     QVariantMap config() const;
+    QVariantMap configDefaults() const;
     QVariantMap doctor() const;
     QVariantList folderChoices() const;
     QString version() const { return QStringLiteral(UQEXEC_VERSION); }

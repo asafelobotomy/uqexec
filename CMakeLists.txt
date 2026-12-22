@@ -75,6 +75,7 @@ qt_add_qml_module(uqexec
         qml/ThemedSwitch.qml
         qml/Toast.qml
         qml/UqCombo.qml
+        qml/UqChangedMark.qml
         qml/UqMenuItem.qml
         qml/UqThemeBase.qml
         qml/UqPick.qml
