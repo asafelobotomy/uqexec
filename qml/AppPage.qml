@@ -41,14 +41,15 @@ UqScrollView {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Label { text: page.app.name || ""; color: Theme.text; font.pointSize: Theme.headingSize; elide: Text.ElideRight; Layout.fillWidth: true }
+                Label { textFormat: Text.PlainText; text: page.app.name || ""; color: Theme.text; font.pointSize: Theme.headingSize; elide: Text.ElideRight; Layout.fillWidth: true }
                 RowLayout {
                     spacing: 4
-                    Label { text: "Windows app · " + page.app.id; color: Theme.textMuted; font.pointSize: Theme.smallSize }
+                    Label { textFormat: Text.PlainText; text: "Windows app · " + page.app.id; color: Theme.textMuted; font.pointSize: Theme.smallSize }
                     UqCopy { copyText: page.app.id || "" }
                 }
                 Label {
                     visible: !Logic.avFlagged(page.app)
+                    textFormat: Text.PlainText
                     text: Logic.avLine(page.app, page.now, App.config.virus_check)
                     color: Theme.textMuted
                     font.pointSize: Theme.smallSize
@@ -71,11 +72,12 @@ UqScrollView {
                 spacing: 8
                 RowLayout {
                     Layout.fillWidth: true
-                    Label { text: Logic.avThreatText(page.app); color: Theme.error; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                    Label { textFormat: Text.PlainText; text: Logic.avThreatText(page.app); color: Theme.error; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
                     UqCopy { copyText: (page.app.av && page.app.av.threats || []).map(t => t.name + "  " + t.path).join("\n") }
                 }
                 Label {
                     Layout.fillWidth: true
+                    textFormat: Text.PlainText
                     text: App.config.virus_check === "block"
                           ? "It won't start, and gets no new permission or certificate, until oysterAV checks it clean. Quarantine the file in oysterAV and check again, or remove the app."
                           : "Virus check is set to Warn, so it still starts. Quarantine the file in oysterAV and check again, or remove the app."
@@ -91,7 +93,7 @@ UqScrollView {
             }
         }
 
-        Label { text: "In your app menu"; color: Theme.text; font.weight: Font.DemiBold }
+        Label { textFormat: Text.PlainText; text: "In your app menu"; color: Theme.text; font.weight: Font.DemiBold }
         Repeater {
             model: page.app.entries || []
             delegate: Rectangle {
@@ -114,8 +116,8 @@ UqScrollView {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
-                        Label { text: modelData.name; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
-                        Label { text: modelData.exe; color: Theme.textMuted; font.pointSize: Theme.smallSize; elide: Text.ElideMiddle; Layout.fillWidth: true }
+                        Label { textFormat: Text.PlainText; text: modelData.name; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label { textFormat: Text.PlainText; text: modelData.exe; color: Theme.textMuted; font.pointSize: Theme.smallSize; elide: Text.ElideMiddle; Layout.fillWidth: true }
                     }
                     PillButton { iconName: "play"; text: "Open"; primary: true; onClicked: App.launch(page.appId, index) }
                     IconButton {
@@ -133,26 +135,26 @@ UqScrollView {
             onClicked: programDialog.get().open()
         }
 
-        Label { text: "Runs on"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+        Label { textFormat: Text.PlainText; text: "Runs on"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
         GridLayout {
             columns: 2
             columnSpacing: 12
             rowSpacing: 8
-            Label { text: "Runner"; color: Theme.text }
+            Label { textFormat: Text.PlainText; text: "Runner"; color: Theme.text }
             UqCombo {
                 Layout.preferredWidth: 240
                 model: ["Wine (apps)", "Proton (games)"]
                 currentIndex: page.app.runner === "proton" ? 1 : 0
                 onActivated: i => page.report(App.set(page.appId, "runner", i === 1 ? "proton" : "wine"))
             }
-            Label { text: "Windows"; color: Theme.text }
+            Label { textFormat: Text.PlainText; text: "Windows"; color: Theme.text }
             UqCombo {
                 Layout.preferredWidth: 240
                 model: ["XWayland (works everywhere)", "Wayland (sharper, newer)"]
                 currentIndex: page.app.display === "wayland" ? 1 : 0
                 onActivated: i => page.report(App.set(page.appId, "display", i === 1 ? "wayland" : "auto"))
             }
-            Label { text: "Proton version"; color: Theme.text; visible: page.app.runner === "proton" }
+            Label { textFormat: Text.PlainText; text: "Proton version"; color: Theme.text; visible: page.app.runner === "proton" }
             TextField {
                 visible: page.app.runner === "proton"
                 Layout.preferredWidth: 240
@@ -165,7 +167,7 @@ UqScrollView {
             }
         }
 
-        Label { text: "Sandbox"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+        Label { textFormat: Text.PlainText; text: "Sandbox"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
         PermsView {
             Layout.fillWidth: true
             perms: page.app.perms || ({})
@@ -185,7 +187,7 @@ UqScrollView {
             Layout.fillWidth: true
             Layout.topMargin: 6
             spacing: 8
-            Label { text: "Certificates"; color: Theme.text; font.weight: Font.DemiBold }
+            Label { textFormat: Text.PlainText; text: "Certificates"; color: Theme.text; font.weight: Font.DemiBold }
             Label {
                 Layout.fillWidth: true
                 text: "Inside its sandbox the app trusts these. Linux apps (browsers, OBS) only do once you say so."
@@ -201,9 +203,10 @@ UqScrollView {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Label { text: modelData.name; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label { textFormat: Text.PlainText; text: modelData.name; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
                         Label {
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                             text: Logic.certSummary(modelData)
                             color: modelData.broad ? Theme.warning : Theme.textMuted
                             font.pointSize: Theme.smallSize
@@ -235,7 +238,7 @@ UqScrollView {
             }
         }
 
-        Label { text: "Windows tools"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+        Label { textFormat: Text.PlainText; text: "Windows tools"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
         Flow {
             Layout.fillWidth: true
             spacing: 6
@@ -306,7 +309,7 @@ UqScrollView {
             background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
             contentItem: ColumnLayout {
                 spacing: 12
-                Label { text: "Trust " + (broadBox.cert.name || "") + "?"; color: Theme.text; font.pointSize: Theme.headingSize * 0.8 }
+                Label { textFormat: Text.PlainText; text: "Trust " + (broadBox.cert.name || "") + "?"; color: Theme.text; font.pointSize: Theme.headingSize * 0.8 }
                 Label {
                     Layout.fillWidth: true
                     text: "This certificate isn't limited to the app's own addresses: whoever holds its key could pretend to be any website, your bank included, to every app on this computer. Only trust it if you know why the app needs it."
@@ -347,7 +350,7 @@ UqScrollView {
             background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
             contentItem: ColumnLayout {
                 spacing: 12
-                Label { text: "Remove " + (page.app.name || "") + "?"; color: Theme.text; font.pointSize: Theme.headingSize * 0.8 }
+                Label { textFormat: Text.PlainText; text: "Remove " + (page.app.name || "") + "?"; color: Theme.text; font.pointSize: Theme.headingSize * 0.8 }
                 Label {
                     Layout.fillWidth: true
                     text: "Its menu entries go, and its folder (the Windows programs and anything saved inside them) moves to the trash. Files in your own folders stay."

@@ -84,12 +84,14 @@ Rectangle {
                         Layout.fillWidth: true
                         spacing: 1
                         Label {
+                            textFormat: Text.PlainText
                             text: row.modelData.name
                             color: row.selected ? Theme.selectText : Theme.text
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
                         Label {
+                            textFormat: Text.PlainText
                             text: Logic.appLine(row.modelData)
                             color: row.selected ? Theme.selectText : (Logic.avFlagged(row.modelData) ? Theme.error : Theme.textMuted)
                             font.pointSize: Theme.smallSize

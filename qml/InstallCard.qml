@@ -24,6 +24,7 @@ Popup {
         spacing: 12
         Label {
             Layout.fillWidth: true
+            textFormat: Text.PlainText
             text: card.done ? "Installed" : card.failed ? "Not installed" : "Installing"
             color: Theme.text
             font.pointSize: Theme.headingSize * 0.85
@@ -43,12 +44,13 @@ Popup {
                         color: parent.state === "done" ? Theme.success : parent.state === "now" ? Theme.accent : Theme.surfaceAlt
                         Label {
                             anchors.centerIn: parent
+                            textFormat: Text.PlainText
                             text: parent.parent.state === "done" ? "✓" : String(parent.parent.index + 1)
                             color: parent.parent.state === "todo" ? Theme.textMuted : Theme.accentText
                             font.pointSize: Theme.smallSize
                         }
                     }
-                    Label { text: modelData.label; color: parent.state === "todo" ? Theme.textMuted : Theme.text }
+                    Label { textFormat: Text.PlainText; text: modelData.label; color: parent.state === "todo" ? Theme.textMuted : Theme.text }
                     Rectangle {
                         visible: index < Logic.STEPS.length - 1
                         width: 18; height: 1; color: Theme.border
@@ -65,6 +67,7 @@ Popup {
         Label {
             Layout.fillWidth: true
             visible: !card.failed
+            textFormat: Text.PlainText
             text: App.installText
             color: Theme.text
             wrapMode: Text.Wrap
@@ -86,6 +89,7 @@ Popup {
                 id: logText
                 anchors.fill: parent
                 anchors.margins: 8
+                textFormat: Text.PlainText
                 text: App.installLog
                 color: Theme.textMuted
                 font.family: Theme.fontMono

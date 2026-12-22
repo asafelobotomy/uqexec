@@ -37,8 +37,8 @@ UqScrollView {
         x: Theme.gapOut
         spacing: 14
 
-        Label { Layout.topMargin: Theme.gapOut; text: "Settings"; color: Theme.text; font.pointSize: Theme.headingSize }
-        Label { text: "New apps run on"; color: Theme.text; font.weight: Font.DemiBold }
+        Label { Layout.topMargin: Theme.gapOut; textFormat: Text.PlainText; text: "Settings"; color: Theme.text; font.pointSize: Theme.headingSize }
+        Label { textFormat: Text.PlainText; text: "New apps run on"; color: Theme.text; font.weight: Font.DemiBold }
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
@@ -54,7 +54,7 @@ UqScrollView {
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Label { text: "Proton for apps on Proton"; color: Theme.text }
+            Label { textFormat: Text.PlainText; text: "Proton for apps on Proton"; color: Theme.text }
             TextField {
                 Layout.preferredWidth: 220
                 Accessible.name: "Proton for apps on Proton"
@@ -74,7 +74,7 @@ UqScrollView {
             wrapMode: Text.Wrap
         }
 
-        Label { text: "Virus check (oysterAV)"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+        Label { textFormat: Text.PlainText; text: "Virus check (oysterAV)"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
@@ -95,7 +95,7 @@ UqScrollView {
             wrapMode: Text.Wrap
         }
 
-        Label { text: "New apps' sandbox"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+        Label { textFormat: Text.PlainText; text: "New apps' sandbox"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
         PermsView {
             Layout.fillWidth: true
             perms: view.defaults
@@ -114,7 +114,7 @@ UqScrollView {
             onFailed: t => view.report(t)
         }
 
-        Label { text: "What uQexec uses"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+        Label { textFormat: Text.PlainText; text: "What uQexec uses"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
         Repeater {
             model: [
                 { key: "wine", label: "Wine", pkg: "wine" },
@@ -128,13 +128,14 @@ UqScrollView {
                 required property var modelData
                 readonly property bool ok: App.doctor[modelData.key] === true
                 spacing: 8
-                Label { text: ok ? "✓" : "✕"; color: ok ? Theme.success : Theme.error }
-                Label { text: modelData.label; color: Theme.text }
-                Label { visible: !ok; text: "missing: " + (modelData.hint || "sudo pacman -S " + modelData.pkg); color: Theme.textMuted; font.pointSize: Theme.smallSize }
+                Label { textFormat: Text.PlainText; text: ok ? "✓" : "✕"; color: ok ? Theme.success : Theme.error }
+                Label { textFormat: Text.PlainText; text: modelData.label; color: Theme.text }
+                Label { visible: !ok; textFormat: Text.PlainText; text: "missing: " + (modelData.hint || "sudo pacman -S " + modelData.pkg); color: Theme.textMuted; font.pointSize: Theme.smallSize }
             }
         }
         Label {
             Layout.bottomMargin: Theme.gapOut
+            textFormat: Text.PlainText
             text: "uQexec " + App.version
             color: Theme.textMuted
             font.pointSize: Theme.smallSize

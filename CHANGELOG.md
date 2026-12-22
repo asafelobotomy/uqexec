@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.18 — 2026-12-22
+
+- **Text from outside, such as an installer's name, is shown as plain text.** Before, text written like a web page could make the app load a picture from the internet.
+
 ## 0.1.17 — 2026-12-22
 
 - Screen readers say what the two Proton version fields are for.

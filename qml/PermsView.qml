@@ -33,7 +33,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: 10
-        Label { Layout.fillWidth: true; text: "Folders it can see"; color: Theme.text; font.weight: Font.DemiBold }
+        Label { Layout.fillWidth: true; textFormat: Text.PlainText; text: "Folders it can see"; color: Theme.text; font.weight: Font.DemiBold }
         Mark {
             changed: view.standard !== null && (view.perms.folders || []).slice().sort().join() !== (view.standard.folders || []).slice().sort().join()
             defaultText: view.standard ? (App.folderChoices.filter(c => view.standard.folders.indexOf(c.key) >= 0).map(c => c.label).join(", ") || "None") : ""
@@ -68,6 +68,7 @@ ColumnLayout {
                 background: UqPick { selected: chip.on; hovered: chip.hovered; radius: height / 2; rest: Theme.surfaceAlt }
                 contentItem: Label {
                     id: chipLabel
+                    textFormat: Text.PlainText
                     text: (chip.on ? "✓ " : "") + chip.modelData.label
                     color: chip.on ? Theme.selectText : Theme.text
                     horizontalAlignment: Text.AlignHCenter
@@ -84,11 +85,13 @@ ColumnLayout {
                 implicitHeight: 32
                 implicitWidth: extraLabel.implicitWidth + 28
                 ToolTip.visible: hovered
-                ToolTip.text: "Stop sharing " + modelData
+                // "<" + U+2060: this control would take text that looks like HTML as HTML.
+                ToolTip.text: "Stop sharing " + modelData.replace(/</g, "<\u2060")
                 onClicked: view.change("folders-=" + modelData)
                 background: UqPick { selected: true; hovered: extra.hovered; radius: height / 2 }
                 contentItem: Label {
                     id: extraLabel
+                    textFormat: Text.PlainText
                     text: "✓ " + extra.modelData
                     color: Theme.selectText
                     verticalAlignment: Text.AlignVCenter
@@ -103,7 +106,7 @@ ColumnLayout {
         }
     }
 
-    Label { text: "Access"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+    Label { textFormat: Text.PlainText; text: "Access"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
     Repeater {
         model: Logic.SWITCHES
         delegate: RowLayout {
@@ -113,8 +116,9 @@ ColumnLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
-                Label { text: modelData.label; color: Theme.text }
+                Label { textFormat: Text.PlainText; text: modelData.label; color: Theme.text }
                 Label {
+                    textFormat: Text.PlainText
                     text: modelData.hint
                     color: Theme.textMuted
                     font.pointSize: Theme.smallSize
