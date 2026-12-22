@@ -57,11 +57,12 @@ Rectangle {
             clip: true
             spacing: 4
             model: App.apps
+            ScrollBar.vertical: UqScrollBar {}
             delegate: AbstractButton {
                 id: row
                 required property var modelData
                 readonly property bool selected: !list.settingsOpen && modelData.id === list.currentId
-                width: ListView.view.width
+                width: ListView.view.width - ListView.view.ScrollBar.vertical.room
                 height: 58
                 hoverEnabled: true
                 Accessible.name: modelData.name
