@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.19 — 2026-12-23
+
+- **Icon buttons can be reached with the keyboard.** Tab stops at them, a ring shows where you are, and Enter or Space presses one.
+
 ## 0.1.18 — 2026-12-22
 
 - **Text from outside, such as an installer's name, is shown as plain text.** Before, text written like a web page could make the app load a picture from the internet.
