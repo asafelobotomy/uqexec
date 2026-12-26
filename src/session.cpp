@@ -1,6 +1,7 @@
 #include "session.h"
 
 #include "gamemode.h"
+#include "pidspace.h"
 #include "runner.h"
 
 #include <QCoreApplication>
@@ -115,6 +116,15 @@ bool Session::start(const AppRecord &app, const Command &cmd, const QString &log
         host.dbusProxy = m_socket;
     if (app.perms.display && app.display != QLatin1String("wayland") && !host.x11Display.isEmpty())
         startTrayBridge();
+    QString noRoom;
+    PidSpace room = PidSpace::join(app, &noRoom);
+    if (room.valid()) {
+        host.userNs = room.userFd;
+        host.pidNs = room.pidFd;
+    } else if (qEnvironmentVariable("UQEXEC_PIDSPACE") != QLatin1String("0")) {
+        qWarning("[UQEXEC-014] %s runs where it can see your other programs: no process room (%s)",
+                 qPrintable(app.id), qPrintable(noRoom));
+    }
     const QStringList argv = bwrapArgs(app, host, cmd);
     if (!qEnvironmentVariableIsEmpty("UQEXEC_DEBUG"))
         m_log.write("# " + argv.join(u' ').toUtf8() + '\n');
@@ -130,7 +140,9 @@ bool Session::start(const AppRecord &app, const Command &cmd, const QString &log
         m_proc.setStandardOutputFile(QString());
     }
     m_proc.start(argv.first(), argv.mid(1));
-    if (!m_proc.waitForStarted(5000)) {
+    const bool started = m_proc.waitForStarted(5000);
+    room.close();
+    if (!started) {
         const QString e = QStringLiteral("[UQEXEC-002] the sandbox (bwrap) did not start: %1").arg(m_proc.errorString());
         qWarning("%s", qPrintable(e)); // uq-diag: passed on
         if (error) *error = e.mid(e.indexOf(u']') + 2);

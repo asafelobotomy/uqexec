@@ -18,8 +18,9 @@
 | `qml/` | the window; pure helpers in `qml/logic.js` (Node-tested); the window's keys are in `Main.qml` and listed in `KeysHelp.qml` (`tests/gui/keys.test.mjs` checks they agree) |
 | `uq/pages/uqexec` | the uQ Settings page (uq_api 2) |
 
-Rules: the sandbox has no PID namespace so every launch of an app shares its wineserver (the
-app's own `/tmp`). Never bind the real home; folders are bound at their real paths. Wine runs
+Rules: every launch of an app joins the app's one PID namespace (`src/pidspace.h`, kept by
+`uqexec-hold`) and shares the app's own `/tmp`, so they share its wineserver; never give a
+launch a PID namespace of its own (`--unshare-pid`), and never bind the session's `/proc`. Never bind the real home; folders are bound at their real paths. Wine runs
 wait for `wineserver -w` so a run ends when the app's last process does. Uninstall only moves
 the app's own folder to the trash. The `App` singleton has no default constructor. Every text
 the uQ page shows goes through `UqLabel`. Keep files under 400 lines of code.

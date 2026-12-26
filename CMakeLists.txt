@@ -22,6 +22,7 @@ add_library(uqexec_core STATIC
     src/config.cpp src/config.h
     src/apprecord.cpp src/apprecord.h
     src/sandbox.cpp src/sandbox.h
+    src/pidspace.cpp src/pidspace.h
     src/runner.cpp src/runner.h
     src/session.cpp src/session.h
     src/gamemode.cpp src/gamemode.h
@@ -109,6 +110,9 @@ install(FILES icons/uqexec.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolo
         RENAME io.github.asafelobotomy.uqexec.svg)
 # Inside every sandbox: links an app opens go to your browser through the OpenURI portal.
 install(PROGRAMS packaging/shim/xdg-open DESTINATION ${CMAKE_INSTALL_LIBDIR}/uqexec/bin)
+# The keeper of an app's process room (src/pidspace.h). No Qt: its sandbox holds /usr alone.
+add_executable(uqexec-hold src/hold.cpp)
+install(TARGETS uqexec-hold RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}/uqexec)
 
 # The tray bridge: Wine draws tray icons as XEmbed icons only, uQ's bar shows StatusNotifierItems.
 # KDE's xembed-sni-proxy (LGPL-2.1-or-later, third_party/xembed-sni-proxy) as uqexec-tray.
@@ -141,7 +145,7 @@ install(DIRECTORY certs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/uqexec/certs FILES
 if(UQEXEC_TESTS)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    foreach(t core sandbox files filetypes localcert certstore avcheck)
+    foreach(t core sandbox pidspace files filetypes localcert certstore avcheck)
         add_executable(tst_${t} tests/core/tst_${t}.cpp)
         target_link_libraries(tst_${t} PRIVATE uqexec_core Qt6::Test)
         add_test(NAME ${t} COMMAND tst_${t})
