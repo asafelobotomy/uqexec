@@ -40,6 +40,7 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             Label {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 Layout.margins: 18
                 text: "Keyboard shortcuts"
@@ -88,6 +89,7 @@ Popup {
                         Layout.rightMargin: 22
                         spacing: 2
                         Label {
+                            textFormat: Text.PlainText
                             Layout.topMargin: 12
                             Layout.bottomMargin: 4
                             text: group.modelData.title
@@ -104,6 +106,7 @@ Popup {
                                 Accessible.role: Accessible.StaticText
                                 Accessible.name: line.modelData[1] + ": " + line.modelData[0].replace(/  /g, ", ")
                                 Label {
+                                    textFormat: Text.PlainText
                                     Layout.fillWidth: true
                                     text: line.modelData[1]
                                     color: Theme.text
@@ -120,6 +123,7 @@ Popup {
                                         color: Theme.surfaceAlt
                                         border.color: Theme.border
                                         Label {
+                                            textFormat: Text.PlainText
                                             id: key
                                             anchors.centerIn: parent
                                             text: chip.modelData
