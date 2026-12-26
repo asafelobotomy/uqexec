@@ -71,6 +71,7 @@ qt_add_qml_module(uqexec
         qml/EmptyView.qml
         qml/SettingsView.qml
         qml/IconButton.qml
+        qml/KeysHelp.qml
         qml/PillButton.qml
         qml/ThemedSwitch.qml
         qml/Toast.qml

@@ -15,6 +15,9 @@
   <developer id="io.github.asafelobotomy"><name>asafelobotomy</name></developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.20" date="2026-12-26">
+      <description><p>The window has keyboard shortcuts, and F1 lists them.</p></description>
+    </release>
     <release version="0.1.19" date="2026-12-23">
       <description><p>Every button can be reached with the keyboard.</p></description>
     </release>

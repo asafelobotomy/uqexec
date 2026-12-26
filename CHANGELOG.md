@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.20 — 2026-12-26
+
+- **The window has keyboard shortcuts.** Ctrl+O installs a Windows program, Ctrl+Down and Ctrl+Up go to the next and previous app, Ctrl+comma opens the settings (Escape goes back), and Ctrl+Q quits. Before, the window had none.
+- **A list of keyboard shortcuts.** F1, or Keyboard shortcuts at the end of the settings.
+
 ## 0.1.19 — 2026-12-23
 
 - **Icon buttons can be reached with the keyboard.** Tab stops at them, a ring shows where you are, and Enter or Space presses one.

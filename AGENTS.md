@@ -15,7 +15,7 @@
 | `src/installer` | prefix, installer, menu entries; a failed install goes to the trash |
 | `src/cli, clijson` | the CLI; the uQ page uses only `--json` reads and `config`/`remove` |
 | `src/app` | the `App` QML singleton |
-| `qml/` | the window; pure helpers in `qml/logic.js` (Node-tested) |
+| `qml/` | the window; pure helpers in `qml/logic.js` (Node-tested); the window's keys are in `Main.qml` and listed in `KeysHelp.qml` (`tests/gui/keys.test.mjs` checks they agree) |
 | `uq/pages/uqexec` | the uQ Settings page (uq_api 2) |
 
 Rules: the sandbox has no PID namespace so every launch of an app shares its wineserver (the

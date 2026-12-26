@@ -7,6 +7,7 @@ import Uqexec
 UqScrollView {
     id: view
     signal toast(string text)
+    signal showKeys()
     contentWidth: availableWidth
     clip: true
 
@@ -132,6 +133,14 @@ UqScrollView {
                 Label { textFormat: Text.PlainText; text: modelData.label; color: Theme.text }
                 Label { visible: !ok; textFormat: Text.PlainText; text: "missing: " + (modelData.hint || "sudo pacman -S " + modelData.pkg); color: Theme.textMuted; font.pointSize: Theme.smallSize }
             }
+        }
+        PillButton {
+            Layout.topMargin: 6
+            text: "Keyboard shortcuts"
+            ToolTip.visible: hovered
+            ToolTip.delay: 500
+            ToolTip.text: "F1"
+            onClicked: view.showKeys()
         }
         Label {
             Layout.bottomMargin: Theme.gapOut

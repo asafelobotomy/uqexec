@@ -41,6 +41,25 @@ ApplicationWindow {
 
     function pickFile() { fileDialog.get().open(); }
     function say(text) { toast.show(text); }
+    function showKeys() { keysHelp.get().open(); }
+    /// The app `step` rows below (or above) the one shown.
+    function stepApp(step) {
+        const ids = App.apps.map(a => a.id);
+        if (ids.length === 0)
+            return;
+        const at = ids.indexOf(currentId);
+        currentId = ids[Math.max(0, Math.min(ids.length - 1, (at < 0 ? 0 : at + step)))];
+        settingsOpen = false;
+    }
+
+    // ---- keys (listed in KeysHelp.qml)
+    Shortcut { sequences: [StandardKey.Open]; enabled: !App.installing; onActivated: win.pickFile() }
+    Shortcut { sequence: "Ctrl+,"; onActivated: win.settingsOpen = !win.settingsOpen }
+    Shortcut { sequence: "Escape"; enabled: win.settingsOpen; onActivated: win.settingsOpen = false }
+    Shortcut { sequence: "Ctrl+Down"; onActivated: win.stepApp(1) }
+    Shortcut { sequence: "Ctrl+Up"; onActivated: win.stepApp(-1) }
+    Shortcut { sequence: "F1"; onActivated: win.showKeys() }
+    Shortcut { sequences: [StandardKey.Quit]; onActivated: win.close() }
 
     Connections {
         target: App
@@ -76,7 +95,7 @@ ApplicationWindow {
         }
     }
 
-    Component { id: settingsView; SettingsView { onToast: t => win.say(t) } }
+    Component { id: settingsView; SettingsView { onToast: t => win.say(t); onShowKeys: win.showKeys() } }
     Component { id: emptyView; EmptyView { onInstallClicked: win.pickFile() } }
     Component {
         id: appPage
@@ -120,6 +139,10 @@ ApplicationWindow {
         readonly property bool needed: App.installStep !== ""
         onNeededChanged: if (needed) get()
         InstallCard {}
+    }
+    Lazy {
+        id: keysHelp
+        KeysHelp {}
     }
     Toast { id: toast }
 }
