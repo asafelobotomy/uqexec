@@ -28,5 +28,6 @@ Verify: `cmake --build build && ctest --test-dir build && node --test 'tests/**/
 qmltestrunner -import tests/uq/stub -input tests/uq && sh tests/gui/smoke.sh build`. Real
 installs need user namespaces (not a plain chroot or CI container).
 
-Release: bump `VERSION` (and the metainfo release) in a PR; merging it tags vX.Y.Z and runs
-release.yml, whose `aur` and `aur-bin` artifacts hold the AUR files. The AUR push is manual.
+GitHub Actions is not used. Before merging to main: `scripts/uq-release check uqexec` (in the uQ repo; runs
+`scripts/check.sh` in a container). Release: bump `VERSION` (and the metainfo release), commit `release: X.Y.Z` on main,
+then `scripts/uq-release publish uqexec`: it checks, builds every file here, publishes and pushes the AUR.
