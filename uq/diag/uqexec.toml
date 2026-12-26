@@ -124,3 +124,12 @@ means = "The app runs, but what it says is not kept, so a problem with it is har
 fix = "Check that the disk isn't full and that the file in the message belongs to you."
 page = "uqexec"
 command = "sudo chown -R \"$USER\": ~/.local/share/uqexec"
+
+[[code]]
+id = "UQEXEC-014"
+severity = "warn"
+title = "A Windows app can see your other programs"
+means = "uQexec keeps each Windows app's programs in a room of their own, so the app can't list or stop anything else you have running. That room couldn't be made, so the app ran the old way: it sees the names of your other programs and could stop them. Its files and folders are limited as always."
+fix = "The message after the code says what was missing. Updating puts uQexec's own files back."
+page = "uqexec"
+command = "bindleup"

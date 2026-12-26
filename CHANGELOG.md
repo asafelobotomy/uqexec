@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.21 — 2026-12-26
+
+The last sandbox gap from the review of 25 December.
+
+- **A Windows app can no longer see or stop your other programs.** Its files were already limited to its own folders, but it ran among the session's processes: it could read the name and command line of everything you had open, and it could end any of them, your browser or your terminal included. Each app's programs are now in a process room of their own. Inside it, the app sees itself and nothing else, and its signals reach nothing outside.
+- Every run of one app shares that app's room, so a second window, a tool such as Wine settings, and Stop all its programs still find the app's running programs as before. Two different apps can't see each other. The room is kept by a small helper (`uqexec-hold`, in a sandbox with nothing in it) and goes 20 seconds after the app's last program does.
+- If the room can't be made, the app runs the old way and Settings › Problems says so (UQEXEC-014). `UQEXEC_PIDSPACE=0` turns the room off, should an app need that.
+- Checked with real Wine: two launches of one app share one wineserver, Stop all its programs ends both, the app's `/proc` lists 10 processes where the machine has 254, and a `kill` from inside the app no longer reaches a program outside. Not checked: Proton (umu), which can't be downloaded in the test rig; its Steam runtime starts a sandbox of its own inside the room, which is tested with a stand-in.
+- CI: `tst_pidspace` runs real sandboxes: one room per app, nothing of the session or of another app in it, and the room ends when it is empty.
+
 ## 0.1.20 — 2026-12-26
 
 - **The window has keyboard shortcuts.** Ctrl+O installs a Windows program, Ctrl+Down and Ctrl+Up go to the next and previous app, Ctrl+comma opens the settings (Escape goes back), and Ctrl+Q quits. Before, the window had none.

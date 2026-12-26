@@ -4,7 +4,7 @@
 # the version and checksum and pushes it with its .SRCINFO.
 
 pkgname=uqexec
-pkgver=0.1.2
+pkgver=0.1.21
 pkgrel=1
 pkgdesc="uQ's Windows app support: install and run .exe and .msi programs in their own sandbox, with app menu entries"
 arch=('x86_64')
