@@ -33,6 +33,10 @@ QString usage()
         "  uqexec info ID [--json]              one app: runner, entries, permissions\n"
         "  uqexec perms ID [NAME=on|off ...] [folders+=PATH] [folders-=KEY] [--json]\n"
         "  uqexec set ID name|runner|proton|display VALUE\n"
+        "  uqexec set ID card auto|builtin|discrete     the graphics card its programs use\n"
+        "  uqexec set ID overlay on|off                 frame rate display (MangoHud)\n"
+        "  uqexec set ID upscale off|fsr|nis            draw smaller and enlarge (gamescope, experimental)\n"
+        "  uqexec set ID render 77|67|59|50             how much smaller, in percent of the screen\n"
         "  uqexec entry-add ID PATH [--name N]  add a program of the app to the menu\n"
         "  uqexec entry-remove ID N             take entry N out of the menu\n"
         "  uqexec check ID [--all]              have oysterAV look at what the app changed (--all: everything)\n"
@@ -102,6 +106,7 @@ int launchApp(const QString &id, int entry, const QStringList &files, QTextStrea
     Command cmd = programCommand(app, exe, args, en.workDir.isEmpty() ? QString() : windowsToUnix(app.prefix(), en.workDir));
     cmd.readWrite.append(shared);
     cmd.game = en.category == QLatin1String("Game");
+    applyGraphics(app, GraphicsHost::current(), cmd);
     const int code = Session::runBlocking(app, cmd, QStringLiteral("run"), &e);
     if (code < 0 && !e.isEmpty())
         err << "uqexec: " << e << Qt::endl;
@@ -149,7 +154,9 @@ int runOnce(const QString &file, const QStringList &args, QTextStream &err, cons
     }
     QString e;
     const bool msi = path.endsWith(QLatin1String(".msi"), Qt::CaseInsensitive);
-    const Command cmd = msi ? installerCommand(app, path, args) : programCommand(app, path, args);
+    Command cmd = msi ? installerCommand(app, path, args) : programCommand(app, path, args);
+    if (!msi)
+        applyGraphics(app, GraphicsHost::current(), cmd);
     const int code = Session::runBlocking(app, cmd, QStringLiteral("run"), &e);
     if (code < 0 && !e.isEmpty())
         err << "uqexec: " << e << Qt::endl;

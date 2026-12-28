@@ -52,7 +52,7 @@ QJsonObject certJson(const CertEntry &c)
 QJsonObject doctorJson()
 {
     QJsonObject o;
-    for (const char *p : {"wine", "wineserver", "umu-run", "bwrap", "xdg-dbus-proxy", "wrestool", "icotool"})
+    for (const char *p : {"wine", "wineserver", "umu-run", "bwrap", "xdg-dbus-proxy", "wrestool", "icotool", "gamescope", "mangohud"})
         o.insert(QString::fromLatin1(p), !QStandardPaths::findExecutable(QString::fromLatin1(p)).isEmpty());
     o.insert(QStringLiteral("oyst-cli"), !oystCli().isEmpty());
     return o;
@@ -77,7 +77,11 @@ static void printApp(const AppRecord &a, QTextStream &out)
     out << a.name << " (" << a.id << ")\n  runner: " << a.runner;
     if (a.runner == QLatin1String("proton"))
         out << " (" << (a.proton.isEmpty() ? Config::load().proton : a.proton) << ")";
-    out << "\n  display: " << a.display << "\n  folder: " << a.dir() << "\n";
+    out << "\n  display: " << a.display << "\n  card: " << a.graphics.card
+        << "\n  overlay: " << (a.graphics.overlay ? "on" : "off") << "\n  upscale: " << a.graphics.upscale;
+    if (a.graphics.upscale != QLatin1String("off"))
+        out << " from " << a.graphics.render << "%";
+    out << "\n  folder: " << a.dir() << "\n";
     for (int i = 0; i < a.entries.size(); ++i)
         out << "  entry " << i << ": " << a.entries.at(i).name << "  " << a.entries.at(i).exe << "\n";
     QStringList perms;
@@ -140,7 +144,9 @@ int runInfoCli(const QString &cmd, const QStringList &rest, bool json, QTextStre
         else if (key == QLatin1String("runner") && isRunner(value)) app.runner = value;
         else if (key == QLatin1String("proton")) app.proton = value.trimmed();
         else if (key == QLatin1String("display") && (value == QLatin1String("auto") || value == QLatin1String("wayland"))) app.display = value;
-        else return fail(QStringLiteral("set takes name TEXT, runner wine|proton, proton VERSION|\"\" or display auto|wayland"), 2);
+        else if (app.graphics.set(key, value)) {}
+        else return fail(QStringLiteral("set takes name TEXT, runner wine|proton, proton VERSION|\"\", display auto|wayland, "
+                                        "card auto|builtin|discrete, overlay on|off, upscale off|fsr|nis or render 77|67|59|50"), 2);
         if (!app.save(&e) || !writeDesktopFiles(app, &e))
             return fail(e);
         return 0;

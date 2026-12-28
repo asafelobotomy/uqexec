@@ -4,6 +4,7 @@
 |---|---|
 | `src/paths, perms, config, apprecord` | where apps live, the sandbox permissions, defaults, `app.json` |
 | `src/sandbox, runner, session` | the bubblewrap argv (pure, tested), Wine/umu commands, a running sandbox (xdg-dbus-proxy, logs) |
+| `src/graphics` | per app: which graphics card (env for NVIDIA PRIME and Mesa), MangoHud, gamescope upscaling; wraps a run's `Command` |
 | `src/lnk, peinfo, icons, discover, desktop` | .lnk and PE parsing, hicolor icons (icoutils), what an installer added (shortcuts, App Paths, Uninstall names), .desktop files |
 | `src/filetypes` | file types a program registered in its prefix (HKCR), as `MimeType=` for "Open with" |
 | `packaging/shim/xdg-open` | links and files a Windows app opens go to the OpenURI portal; own-home and `/tmp` paths become real ones (`tests/shim`) |

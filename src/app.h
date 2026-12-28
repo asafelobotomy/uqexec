@@ -28,6 +28,8 @@ class App : public QObject
     /// The same for a new install: the settings mark what differs.
     Q_PROPERTY(QVariantMap configDefaults READ configDefaults CONSTANT)
     Q_PROPERTY(QVariantMap doctor READ doctor NOTIFY configChanged)
+    /// {builtin, discrete}: the names of the two graphics cards, "" where there is no choice.
+    Q_PROPERTY(QVariantMap cards READ cards CONSTANT)
     Q_PROPERTY(QVariantList folderChoices READ folderChoices CONSTANT)
     Q_PROPERTY(QString version READ version CONSTANT)
     // The install in progress: running, its step (prefix, installer, entries, done), what it
@@ -52,6 +54,7 @@ public:
     QVariantMap config() const;
     QVariantMap configDefaults() const;
     QVariantMap doctor() const;
+    QVariantMap cards() const;
     QVariantList folderChoices() const;
     QString version() const { return QStringLiteral(UQEXEC_VERSION); }
     bool installing() const { return m_installer.isRunning(); }

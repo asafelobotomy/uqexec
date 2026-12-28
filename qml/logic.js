@@ -113,3 +113,9 @@ function avLine(app, now, mode) {
             : Math.round(s / 86400) + " days ago";
     return "Checked by oysterAV " + ago;
 }
+
+// The graphics card choices: "Automatic (games on NVIDIA)", "Built-in (Intel)", "NVIDIA".
+function cardLabels(cards) {
+    var d = (cards && cards.discrete) || "separate card";
+    return ["Automatic (games on " + d + ")", "Built-in (" + ((cards && cards.builtin) || "") + ")", d];
+}

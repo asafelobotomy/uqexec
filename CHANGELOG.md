@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.22 — 2026-12-28
+
+- **Choose the graphics card for each Windows app.** On a computer with two cards, an app's page has a Graphics section: Automatic, Built-in or the separate card. Automatic starts programs that are in the Games category on the separate card.
+- **A frame rate display.** A switch on each app shows MangoHud over it (needs `mangohud`).
+- **Upscaling, experimental.** The app draws a smaller picture and gamescope enlarges it to the full screen with FSR 1 or NIS, for more frames per second on an older card (needs `gamescope`). NVIDIA's driver has open reports of gamescope closing or staying black, so uQexec has it scale on the built-in card; if an app still doesn't show, turn upscaling off.
+- The same choices from a terminal: `uqexec set ID card|overlay|upscale|render`.
+
 ## 0.1.21 — 2026-12-26
 
 The last sandbox gap from the review of 25 December.

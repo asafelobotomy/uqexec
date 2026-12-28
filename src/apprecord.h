@@ -2,6 +2,7 @@
 // entries it has.
 #pragma once
 
+#include "graphics.h"
 #include "perms.h"
 
 #include <QJsonObject>
@@ -36,6 +37,7 @@ struct AppRecord {
     QString created;                         // ISO date-time
     QList<Entry> entries;
     Perms perms;
+    Graphics graphics;
 
     QJsonObject toJson() const;
     static AppRecord fromJson(const QJsonObject &o);

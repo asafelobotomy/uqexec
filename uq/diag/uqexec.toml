@@ -133,3 +133,12 @@ means = "uQexec keeps each Windows app's programs in a room of their own, so the
 fix = "The message after the code says what was missing. Updating puts uQexec's own files back."
 page = "uqexec"
 command = "bindleup"
+
+[[code]]
+id = "UQEXEC-015"
+severity = "info"
+title = "A Windows app ran without a graphics extra"
+means = "The app is set to show its frame rate or to be upscaled, but the program that does it isn't installed. The app itself ran as usual."
+fix = "Install what is missing (the command installs both), or turn the setting off on the app's page in uQexec."
+page = "uqexec"
+command = "sudo pacman -S --needed gamescope mangohud"
