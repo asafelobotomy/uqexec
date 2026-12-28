@@ -21,6 +21,9 @@ They start, show in the dock and close like any other app. Built on Wine, with P
   you add a folder or switch on the whole home folder. Network, sound, graphics acceleration,
   game controllers, removable drives, cameras, USB serial devices and desktop services (open a link, show a notification)
   are switches on the app's page.
+- **Graphics, per app**: which of two graphics cards it uses (games go to the separate one by
+  themselves), a frame rate display (MangoHud), and upscaling with FSR 1 or NIS (gamescope,
+  experimental).
 - **Wine or Proton, per app**: new apps run on Arch's Wine; games can switch to Proton (through
   umu-launcher), with UMU-Proton, GE-Proton or a pinned version.
 - **Windows tools** for each app: Wine settings, the registry editor, the task manager, the
@@ -56,6 +59,8 @@ uqexec launch ID [--entry N] [FILES]
 uqexec list | info ID | remove ID
 uqexec perms ID [network=off ...] [folders+=PATH] [folders-=KEY]
 uqexec set ID name|runner|proton|display VALUE
+uqexec set ID card|overlay|upscale|render VALUE
+                                   its graphics card, frame rate display and upscaling
 uqexec tool ID winecfg|regedit|taskmgr|explorer|cmd|uninstaller|kill
 uqexec tool --prefix DIR winecfg|regedit|taskmgr|explorer|uninstaller|kill
                                    the same for a Wine prefix uQexec didn't make (not Proton's or Bottles')

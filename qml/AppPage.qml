@@ -167,6 +167,16 @@ UqScrollView {
             }
         }
 
+        Label { textFormat: Text.PlainText; text: "Graphics"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6; visible: graphicsView.visible }
+        GraphicsView {
+            id: graphicsView
+            Layout.fillWidth: true
+            visible: !page.app.perms || page.app.perms.gpu === true
+            graphics: page.app.graphics || ({})
+            apply: function (key, value) { return App.set(page.appId, key, value); }
+            onFailed: t => page.report(t)
+        }
+
         Label { textFormat: Text.PlainText; text: "Sandbox"; color: Theme.text; font.weight: Font.DemiBold; Layout.topMargin: 6 }
         PermsView {
             Layout.fillWidth: true

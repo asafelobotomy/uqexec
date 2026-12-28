@@ -15,6 +15,9 @@
   <developer id="io.github.asafelobotomy"><name>asafelobotomy</name></developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.22" date="2026-12-28">
+      <description><p>Each Windows app can choose its graphics card, show its frame rate and be upscaled.</p></description>
+    </release>
     <release version="0.1.21" date="2026-12-26">
       <description><p>A Windows app can no longer see or stop your other programs: each app's programs run in a process room of their own.</p></description>
     </release>

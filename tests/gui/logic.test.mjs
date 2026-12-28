@@ -48,6 +48,11 @@ test("isWindowsFile", () => {
   assert.ok(!L.isWindowsFile("/tmp/x.exe.txt"));
 });
 
+test("cardLabels", () => {
+  assert.deepEqual([...L.cardLabels({ builtin: "Intel", discrete: "NVIDIA" })],
+                   ["Automatic (games on NVIDIA)", "Built-in (Intel)", "NVIDIA"]);
+});
+
 test("certSummary", () => {
   assert.equal(L.certSummary({ source: "uqexec", recipe: "Lovense Connect", broad: false, trusted: true,
                                permitted: ["DNS:lovense.club", "IP:127.0.0.0/255.0.0.0"] }),

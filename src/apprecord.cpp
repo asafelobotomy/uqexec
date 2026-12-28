@@ -58,7 +58,8 @@ QJsonObject AppRecord::toJson() const
     QJsonObject o{{QStringLiteral("id"), id},           {QStringLiteral("name"), name},
                   {QStringLiteral("runner"), runner},   {QStringLiteral("display"), display},
                   {QStringLiteral("source"), source},   {QStringLiteral("created"), created},
-                  {QStringLiteral("entries"), list},    {QStringLiteral("perms"), perms.toJson()}};
+                  {QStringLiteral("entries"), list},    {QStringLiteral("perms"), perms.toJson()},
+                  {QStringLiteral("graphics"), graphics.toJson()}};
     if (!proton.isEmpty())
         o.insert(QStringLiteral("proton"), proton);
     return o;
@@ -82,6 +83,7 @@ AppRecord AppRecord::fromJson(const QJsonObject &o)
             a.entries.append(e);
     }
     a.perms = Perms::fromJson(o.value(QLatin1String("perms")).toObject(), Config::load().perms);
+    a.graphics = Graphics::fromJson(o.value(QLatin1String("graphics")).toObject());
     return a;
 }
 

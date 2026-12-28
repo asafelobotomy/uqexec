@@ -98,6 +98,16 @@ QVariantMap App::configDefaults() const { return configMap(Config()); }
 
 QVariantMap App::doctor() const { return doctorJson().toVariantMap(); }
 
+QVariantMap App::cards() const
+{
+    const QList<Card> all = GraphicsHost::current().cards;
+    const auto name = [&all](const char *choice) {
+        const int n = pickCard(all, QLatin1String(choice), true);
+        return n < 0 ? QString() : all.at(n).name();
+    };
+    return {{QStringLiteral("builtin"), name("builtin")}, {QStringLiteral("discrete"), name("discrete")}};
+}
+
 QVariantList App::folderChoices() const
 {
     QVariantList out;
@@ -247,7 +257,7 @@ QString App::set(const QString &id, const QString &key, const QString &value)
         a.display = value;
     else if (key == QLatin1String("proton"))
         a.proton = value.trimmed();
-    else
+    else if (!a.graphics.set(key, value))
         return QStringLiteral("can't set %1 to %2").arg(key, value);
     if (!a.save(&e) || !writeDesktopFiles(a, &e))
         return e;

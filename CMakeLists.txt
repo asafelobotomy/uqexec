@@ -26,6 +26,7 @@ add_library(uqexec_core STATIC
     src/runner.cpp src/runner.h
     src/session.cpp src/session.h
     src/gamemode.cpp src/gamemode.h
+    src/graphics.cpp src/graphics.h
     src/lnk.cpp src/lnk.h
     src/peinfo.cpp src/peinfo.h
     src/icons.cpp src/icons.h
@@ -67,6 +68,7 @@ qt_add_qml_module(uqexec
         qml/AppList.qml
         qml/AppPage.qml
         qml/PermsView.qml
+        qml/GraphicsView.qml
         qml/InstallCard.qml
         qml/OpenDialog.qml
         qml/EmptyView.qml
@@ -145,7 +147,7 @@ install(DIRECTORY certs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/uqexec/certs FILES
 if(UQEXEC_TESTS)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test)
-    foreach(t core sandbox pidspace files filetypes localcert certstore avcheck)
+    foreach(t core graphics sandbox pidspace files filetypes localcert certstore avcheck)
         add_executable(tst_${t} tests/core/tst_${t}.cpp)
         target_link_libraries(tst_${t} PRIVATE uqexec_core Qt6::Test)
         add_test(NAME ${t} COMMAND tst_${t})
