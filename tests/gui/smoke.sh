@@ -41,7 +41,7 @@ wait_for() { # seconds, description, command...
 shot() { [ -z "$shots" ] || { mkdir -p "$shots"; import -window root "$shots/$1.png"; }; }
 qml_errors() { grep -E '\.qml:[0-9]+|ReferenceError|TypeError|failed to load' "$work/$1" && fail "QML errors in $1" || true; }
 
-Xvfb :97 -screen 0 1280x800x24 >/dev/null 2>&1 &
+Xvfb :97 -noreset -screen 0 1280x800x24 >/dev/null 2>&1 &
 sleep 1
 
 "$build/uqexec" list | grep -q "^tool	Tool	wine" || fail "uqexec list shows the app"
